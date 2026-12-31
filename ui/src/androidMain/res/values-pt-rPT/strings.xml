@@ -41,7 +41,8 @@
     <string name="agp_standard_deviation" comment="Standard deviation of glucose values">DP</string>
     <string name="agp_cv" comment="Coefficient of variation of glucose values">CV</string>
     <string name="agp_available_days">Dias</string>
-    <string name="agp_decimal" comment="%1$.1f=numeric AGP value without units, such as eA1c, GMI or days of glucose data. Example: 13.8">%1$.1f</string>
+    <string name="agp_decimal" comment="%1$.1f=numeric AGP value without units, such as days of glucose data. Example: 13.8">%1$.1f</string>
+    <string name="hba1c_mmol_mol" comment="%1$d=HbA1c (or eA1c, GMI) in the IFCC unit mmol/mol, a whole number. Shown under the same value in percent. Example: 48 mmol/mol">%1$d mmol/mol</string>
     <string name="cgp_title">Pentágono da glicose (CGP) — 14 dias</string>
     <string name="cgp_tor" comment="Glucose Pentagon axis: Time out of Range">ToR</string>
     <string name="cgp_cv" comment="Glucose Pentagon axis: Coefficient of Variation">\%CV</string>
@@ -127,6 +128,10 @@
     <string name="cafe_icon_label">Café</string>
     <string name="lunch_icon_label">Almoço</string>
     <string name="bakery_icon_label">Padaria</string>
+    <string name="cocktail_icon_label">Cocktail</string>
+    <string name="wine_icon_label">Vinho</string>
+    <string name="beer_icon_label">Cerveja</string>
+    <string name="liquor_icon_label">Bebida destilada</string>
     <string name="sleep_icon_label">Dormir</string>
     <string name="night_icon_label">Noite</string>
     <string name="nights_stay_icon_label">Pernoita</string>
@@ -172,6 +177,9 @@
     <string name="a11y_add_new_insulin">Adicionar nova insulina</string>
     <string name="a11y_delete_current_insulin">Eliminar a insulina atual</string>
     <string name="load_peak_from">Carregar pico de</string>
+    <string name="load_target_from">Carregar alvo de</string>
+    <string name="status_lights_settings">Definições das luzes de estado</string>
+    <string name="preset_with_target" comment="A button that copies the target of a temp target preset. %1$s=preset name, %2$s=its target without unit. Example: Activity 7.8">%1$s %2$s</string>
     <string name="cannot_delete_last_insulin">Não é possível eliminar a última insulina</string>
     <string name="cannot_delete_active_insulin">Não é possível eliminar a insulina ativa</string>
     <string name="reuse_profile_pct_hours">Reutilizar %1$d%% %2$dh</string>
@@ -205,7 +213,7 @@
     <string name="user_entry">Entrada de Utilizador</string>
     <string name="clone_label">Clonar</string>
     <string name="a11y_bg_graph_summary" comment="Screen-reader description of the glucose graph, which is drawn and so cannot be read otherwise. %1$s=the recent glucose values newest first, already joined and carrying their unit, %2$s=insulin on board with its label, %3$s=carbs on board with its label. Example: Glucose graph. Recent values 7.2, 7.0, 6.8. IOB: 1.20 U. COB: 45 g">Gráfico da glicose. Valores recentes %1$s. %2$s. %3$s</string>
-    <string name="a11y_show_controls" comment="Screen-reader name of the invisible area that brings back the top bar, menu and toolbar on a short screen, where they hide by themselves.">Mostrar controlos</string>
+    <string name="a11y_show_controls" comment="Screen-reader action of the overview that brings back the top bar, menu and toolbar on a short screen, where they hide by themselves.">Mostrar controlos</string>
     <string name="a11y_notifications" comment="Screen-reader name of the notification button on the main screen. %1$d=number of notifications. Example: Notifications: 3">Notificações: %1$d</string>
     <string name="a11y_tt_none" comment="Screen-reader state of the temp target chip when no temp target is running; the chip then shows the profile target.">sem alvo temporário, alvo do perfil</string>
     <string name="a11y_tt_adjusted" comment="Screen-reader state of the temp target chip when the loop has changed the target; on screen this is only a colour.">ajustado pelo loop</string>
@@ -224,7 +232,6 @@
     <string name="a11y_prediction_name_uam" comment="Spoken name of the prediction for a meal the user did not enter. UAM is the term AAPS users know.">Previsão de RNA</string>
     <string name="a11y_prediction_name_zt" comment="Spoken name of the prediction for what happens with no insulin at all, the zero-temp curve.">Previsão de basal temporária zero</string>
     <string name="a11y_badge_attention" comment="Screen-reader state of a navigation button that carries a warning badge. On screen the badge is a dot or an exclamation mark, which a screen reader cannot see at all.">ação necessária</string>
-    <string name="a11y_badge_available" comment="Screen-reader state of a navigation button whose badge counts what the user can start right now. %1$d=the count. Example: 3 available">%1$d disponíveis</string>
     <string name="a11y_objectives_progress" comment="Screen-reader state of the Objectives navigation button, whose badge shows progress. %1$d=objectives finished, %2$d=objectives in total. Example: 9 of 10 done">%1$d de %2$d concluídos</string>
     <string name="execute_label" comment="Button that runs the selected quick wizard, which delivers its bolus.">Executar</string>
     <string name="add_new_profile">Adicionar novo perfil</string>
@@ -345,10 +352,6 @@
     <string name="loop_accept_set_basal_question">Aceitar nova basal temporária:</string>
     <string name="loop_accept_perform">Executar</string>
     <!-- Widget chip labels for RM.Mode, kept terse to fit the pill -->
-    <string name="widget_rm_lgs">SGB</string>
-    <string name="widget_rm_disabled">Desativado</string>
-    <string name="widget_rm_suspended">Suspenso</string>
-    <string name="widget_rm_resume">Retomar</string>
     <!-- Calibration preflight messages shown in the dialog before submit -->
     <string name="cal_precheck_warmup">O sensor ainda está em aquecimento. Calibração disponível às %1$s.</string>
     <string name="cal_precheck_no_session">Nenhuma sessão de sensor ativa.</string>
@@ -356,4 +359,23 @@
     <string name="cal_precheck_delta_too_high">A glicose está a mudar demasiado depressa (Δ %1$s %3$s por 5 min, limite %2$s). Aguarde que estabilize.</string>
     <string name="cal_precheck_mark_sensor_change">Marcar troca de sensor</string>
     <string name="graph_therapy_event_bg_with_note" comment="Shown when the user taps a BG check in the overview graph. %1$s = glucose with its unit, %2$s = the note the user wrote. Example: 6.1 mmol/L, before lunch">%1$s, %2$s</string>
+    <string name="configuration_more_plugins" comment="Line in Configuration, under the names of the first three enabled plugins of a category. It says how many more plugins are enabled and opens the list of all of them. %1$d = how many more. Example: +2">+%1$d</string>
+    <string name="configuration_change_plugins" comment="Button in Configuration that opens the list of plugins of a category to switch them. Read by the screen reader and shown when the button is held. %1$s = category name. Example: Change Pump">Mudar %1$s</string>
+    <string name="configuration_no_plugin" comment="Shown in Configuration under a category name when no plugin of the category is enabled">Nenhum</string>
+    <!-- The sensitivity chip in the overview header, from the autosens ratio -->
+    <string name="sensitivity_resistant" comment="Sensitivity chip in the overview: insulin works weaker than the profile expects, so the loop gives more. Keep it short, it shares a line with another chip. %1$d = how much, in percent. Example: Resistant +5%">Resistente +%1$d%%</string>
+    <string name="sensitivity_sensitive" comment="Sensitivity chip in the overview: insulin works stronger than the profile expects, so the loop gives less. Keep it short, it shares a line with another chip. %1$d = how much, in percent. Example: Sensitive −10%">Sensível −%1$d%%</string>
+    <string name="sensitivity_normal" comment="Sensitivity chip in the overview: insulin works as the profile expects (less than 5% away). One short word.">Normal</string>
+    <string name="sensitivity_off" comment="Sensitivity chip in the overview: autosens is switched off or has no result yet. One short word.">Desligado</string>
+    <string name="sensitivity_summary_resistant" comment="First line of the sensitivity dialog, after a tap on the chip Resistant +5%. %1$d = how much, in percent. Example: Insulin works about 5% weaker than your profile expects. The loop uses about 5% more.">A insulina atua cerca de %1$d%% mais fraca do que o seu perfil prevê. O loop usa cerca de %1$d%% mais.</string>
+    <string name="sensitivity_summary_sensitive" comment="First line of the sensitivity dialog, after a tap on the chip Sensitive −10%. %1$d = how much, in percent. Example: Insulin works about 10% stronger than your profile expects. The loop uses about 10% less.">A insulina atua cerca de %1$d%% mais forte do que o seu perfil prevê. O loop usa cerca de %1$d%% menos.</string>
+    <string name="sensitivity_summary_normal" comment="First line of the sensitivity dialog, after a tap on the chip Normal.">A insulina atua como o seu perfil prevê.</string>
+    <string name="sensitivity_summary_off" comment="First line of the sensitivity dialog when autosens is switched off.">O Autosens está desligado. O loop usa o seu perfil tal como está.</string>
+    <string name="sensitivity_summary_no_result" comment="First line of the sensitivity dialog when autosens has no result yet, for example right after the start.">Ainda não há resultado do Autosens. O loop usa o seu perfil tal como está.</string>
+    <string name="sensitivity_summary_variable_isf" comment="Last line of the sensitivity dialog when Dynamic ISF is used: the ISF in use changes with the glucose level, which is not the same as being resistant.">Com o FSI Dinâmico, o FSI em uso também muda com a sua glicose.</string>
+    <!-- The insulin-now chip in the overview header: what the loop does with insulin -->
+    <string name="insulin_now_smb_given" comment="After the temp basal in the overview, the SMB the last loop run gave, added on top of the basal. %1$s = the amount with its unit. Example: +0.4 U (the chip reads: 0% +0.4 U)">+%1$s</string>
+    <string name="insulin_now_adds" comment="Read by a screen reader for the insulin-now chip: the last loop run wants more insulin than the profile gives.">O loop adiciona insulina</string>
+    <string name="insulin_now_removes" comment="Read by a screen reader for the insulin-now chip: the last loop run wants less insulin than the profile gives.">O loop retira insulina</string>
+    <string name="insulin_now_no_change" comment="Read by a screen reader for the insulin-now chip: the last loop run wants no change to the insulin of the profile.">Sem alteração da insulina</string>
 </resources>

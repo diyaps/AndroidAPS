@@ -90,8 +90,9 @@ class PumpStatusProviderImpl(
      */
     override suspend fun generatePumpJsonStatus(): JsonObject {
         val pump = activePlugin.activePump
+        val lastRead = pump.lastDataTime.value
         // do not send data older than 60 minutes
-        if (dateUtil.isOlderThan(date = pump.lastDataTime.value, minutes = 60)) return JsonObject(emptyMap())
+        if (dateUtil.isOlderThan(date = lastRead, minutes = 60)) return JsonObject(emptyMap())
         // Do not send any info if there is no running profile
         val profile = profileFunction.getProfile() ?: return JsonObject(emptyMap())
         val expectedPumpState = pumpSync.expectedPumpState()
@@ -100,14 +101,29 @@ class PumpStatusProviderImpl(
         val profileName = profileFunction.getProfileName()
 
         return buildJsonObject {
-            put("reservoir", pump.reservoirLevel.value.iU(profile.insulinConcentration()).toInt())
-            put("clock", dateUtil.toISOString(now))
+            // Left out when not known: a 0 would read as an empty reservoir in Nightscout. A real 0 is sent.
+            pump.reservoirLevel.value?.let { level ->
+                val reservoir = level.iU(profile.insulinConcentration())
+                // A patch pump measures its reservoir only up to maxReservoirReading. Above that a driver keeps
+                // a stand-in (75 U for a pod), which Nightscout showed as if measured (#5572). Send the highest
+                // value the pump can measure, which is true, and the text Nightscout shows in its place. The
+                // number stays: with an override and no number, Nightscout fails to show the pump. Same limit
+                // as the status lights, and written as Nightscout writes it for a pod.
+                val maxReading = pump.pumpDescription.maxReservoirReading
+                if (pump.pumpDescription.isPatchPump && reservoir >= maxReading) {
+                    put("reservoir", maxReading)
+                    put("reservoir_display_override", "$maxReading+ U")
+                } else put("reservoir", reservoir.toInt())
+            }
+            // The time of the last pump read, as Loop and OpenAPS send it. Nightscout and the AAPS client show
+            // its age and warn when the pump data is old. With the upload time they always showed 0 min (#5795).
+            put("clock", dateUtil.toISOString(lastRead))
             putJsonObject("battery") {
                 putIfThereIsValue("percent", pump.batteryLevel.value)
             }
             putJsonObject("status") {
                 put("status", translator.translate(runningMode.mode))
-                put("timestamp", dateUtil.toISOString(pump.lastDataTime.value))
+                put("timestamp", dateUtil.toISOString(lastRead))
             }
             putJsonObject("extended") {
                 put("Version", config.VERSION_NAME + "-" + config.BUILD_VERSION)

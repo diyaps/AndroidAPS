@@ -136,7 +136,7 @@
     <string name="insulin_activation_failed_reason" comment="%1$s=localized failure reason, a complete sentence that already ends with its own full stop, so do not add one after the placeholder. Example: The insulin was not switched: The master is offline. Your previous insulin is still in use.">Превключването на инсулина не е направено: %1$s Старият ви инсулин е още избран.</string>
     <string name="insulin_activation_unconfirmed">Не мога да потвърдя смяната на инсулин. Проверете кой инсулин е активен в профила преди да направите болус.</string>
     <string name="insulin_not_switched_reason" comment="%1$s=why the switch was refused, a sentence the user reads as it is. Example: The insulin was not switched. Your previous insulin is still in use. (empty line) Basal rate is not compatible with the current pump and cannot be activated.">Превключването на инсулина не е направено. Старият ви инсулин е още избран.\n\n%1$s</string>
-    <string name="fill_prime_failed_insulin_not_switched" comment="%1$s=the delivery error message from the failed prime. Shown as one message because the insulin switch was chained to the prime succeeding.">%1$s\n\n Инсулинът не е сменен.</string>
+    <string name="fill_prime_failed_insulin_not_switched" comment="%1$s=the delivery error message from the failed prime. Shown as one message because the insulin switch was chained to the prime succeeding.">%1$s\n\nИнсулинът също не беше сменен. Ако новият инсулин вече е в помпата, не свързвайте помпата и изпълнете смяната на инсулина отново.</string>
     <string name="active"><![CDATA[<Активно>]]></string>
     <string name="date">Дата</string>
     <string name="insulin_nickname_label">Никнейм на инсулин</string>
@@ -196,6 +196,10 @@
     <string name="notconfigured">Не е конфигуриран</string>
     <string name="loop_suspended_by_dst">Кръгът е спрян поради смяна на времето</string>
     <string name="required">нужн</string>
+    <string name="carbs_required_amount" comment="Under the COB value in the overview: the carbs the loop asks you to eat. %1$s=the amount with its unit. Example: 45 g required">Нужни са %1$s</string>
+    <string name="carbs_later_amount" comment="In the place of the COB name in the overview: carbs entered for a later time, not counted in COB yet. %1$s=the amount with its unit. Example: 50 g later">%1$s по-късно</string>
+    <string name="cob_slow_absorption" comment="Under the COB value in the overview: carbs absorb slower than AAPS expects, so COB may be too high. Keep it short.">бавно усвояване</string>
+    <string name="cob_with_future_carbs" comment="COB and the carbs entered for a later time, not counted in COB yet. %1$s=COB with its unit, %2$s=the later carbs with their unit. Example: 16 g (50 g)">%1$s (%2$s)</string>
     <string name="a11y_arrow_triple_down">пада много бързо</string>
     <string name="a11y_arrow_double_down">пада бързо</string>
     <string name="a11y_arrow_single_down">пада</string>
@@ -226,11 +230,11 @@
     <string name="pump_wizard_profile_gate_pick">Изберете профил за прилагане при активация.</string>
     <string name="pump_wizard_profile_gate_no_store">Няма профили. Отворете профилите и създайте такъв, тогава стартирайте активацията отново.</string>
     <string name="reset">Нулирай</string>
-    <string name="profileswitch_ismissing">Смяната на профила не е отразена. Моля, направете превключване на потребителския профил или натиснете \"Активирай профил\" в Локален профил.</string>
+    <string name="profileswitch_ismissing">Липсва смяна на профила. Моля, направете смяна на профила или натиснете \"Активирай профил\" в Локален профил.</string>
     <string name="profile">Профил</string>
     <string name="percentage_label">Процент</string>
     <string name="timeshift_label">Време на отместване</string>
-    <string name="confirm_remove_multiple_items">Сигурен ли сте, че искате да премахнете %1$d елементи?</string>
+    <string name="confirm_remove_multiple_items">Сигурни ли сте, че искате да премахнете %1$d елемента?</string>
     <string name="remove_not_on_master" comment="Shown on a client when removing records. %1$d = number of records the master does not have. Example: The master does not have 2 of these entries. They are not removed.">Главният телефон няма %1$d от тези записи. Те не са премахнати.</string>
     <string name="overview_treatment_label">Лечение</string>
     <string name="copytolocalprofile">Създай нов профил копирайки този?</string>
@@ -268,7 +272,6 @@
     <string name="isf_short">Чувств</string>
     <string name="canceling_tbr_failed">Отмяната на временния базал е неуспешна</string>
     <string name="canceling_eb_failed">Неуспешно спиране на удължен болус</string>
-    <string name="virtualpump_uploadstatus_title">Качване на статуса на помпата в NS или Tidepool</string>
     <string name="iob_label">Активен Инсулин (IOB)</string>
     <string name="loopstatus_targets">ЦЕЛИ:</string>
     <string name="loopstatus_OAPS_result">OAPS РЕЗУЛТАТ:</string>
@@ -388,6 +391,8 @@
     <string name="scene_conflict_active_profile">Текущият профил ще бъде сменен</string>
     <string name="scene_conflict_active_running_mode">Текущият режим ще бъде сменен</string>
     <string name="scene_conflict_active_scene">Активният сценарий \"%1$s\" ще бъде спрян</string>
+    <string name="scene_running_refuses_change" comment="%1$s=name of the running scene. A temp target or profile change was asked for while a scene runs. Example: Scene &quot;Sport&quot; is running. Change it in the scene or end the scene first.">Сценарият „%1$s“ е активен. Направете промяната в сценария или първо го прекратете.</string>
+    <string name="scene_running_temp_target_not_set" comment="%1$s=name of the running scene. Confirmation line: the temp target of this action is left out, the rest is done. Example: Temp target not set: scene &quot;Sport&quot; is running">Временната цел не е зададена: сценарият „%1$s“ е активен</string>
     <string name="scene_action_tt">Временна цел: %1$s</string>
     <string name="scene_action_profile" comment="%1$s=profile name, %2$d=percentage. Example: Profile: Default 150%">Профил: %1$s %2$d%%</string>
     <string name="scene_action_profile_pct_only" comment="%1$d=percentage, used when no specific named profile. Example: Profile: 150%">Профил: %1$d%%</string>
@@ -399,9 +404,6 @@
     <string name="scene_management_desc">Създай, редактирай и управлявай сценарии</string>
     <string name="scene_start_from_template">Стартирай от темплейт</string>
     <string name="scene_editor_target">Цел</string>
-    <string name="scene_editor_tt_preset">Шаблон на цел</string>
-    <string name="scene_editor_no_tt_presets">Няма дефинирани шаблони за цел</string>
-    <string name="scene_editor_select_tt_preset">Изберете Шаблон</string>
     <string name="scene_editor_percentage">Процент</string>
     <string name="scene_editor_profile">Профил</string>
     <string name="scene_editor_keep_current_profile">-- запази текущия --</string>
@@ -417,6 +419,17 @@
     <string name="scene_duration_indefinite">Безкрайно (ръчно спиране)</string>
     <string name="scene_some_actions_failed">Някой действия не проработиха</string>
     <string name="scene_no_active">Няма активен сценарий</string>
+    <string name="scene_change_ends" comment="Label of the new end time of a running scene, in a confirmation line Ends: 15:30">Край</string>
+    <string name="scene_change_no_end">Този сценарий няма зададен край, затова краят му не може да се премести.</string>
+    <string name="scene_change_end_not_later">Новият край трябва да е по-късно от сега.</string>
+    <string name="scene_ongoing" comment="Name of a scene made directly in the scenes sheet from a few values (profile %, target, SMB, end). It is not saved in the list of scenes and always has an end.">Текущ</string>
+    <string name="scene_ongoing_needs_end">Текущият сценарий трябва да има зададен край.</string>
+    <string name="scene_ongoing_other_started">Друг сценарий беше стартиран преди това, затова нищо не е променено.</string>
+    <string name="scene_ongoing_summary">Променете за известно време процента на профила, целта или SMB</string>
+    <string name="scene_apply" comment="Button on the running scene card that applies the changed values">Приложи</string>
+    <string name="scene_start" comment="Button that starts the ongoing scene with the values set on its card">Старт</string>
+    <string name="scene_until_ended" comment="Shown as the end time of a running scene that has no end">Докато не го прекратите</string>
+    <string name="scene_target_none" comment="Shown as the target of a scene that sets no temporary target">Няма</string>
     <string name="scene_some_reverts_failed">Някой действия за връщане не проработиха</string>
     <string name="scene_no_profile_store">Няма профили</string>
     <string name="scene_no_actions">Сценарият няма действия</string>
@@ -425,9 +438,7 @@
     <string name="scene_lock_banner_control_disabled">Главния телефон е с изключен отдалечен достъп. Контолът на сценарии ще се поднови при възстановяване на тази функция.</string>
     <string name="master_offline_banner">Главният телефон е недостъпен. Редакцията е изключена до възстановяване на връзката.</string>
     <string name="master_control_disabled_banner">Главния телефон е с изключен отдалечен достъп. Редакцията е изключена до активирането на тази функция.</string>
-    <string name="hardened_mode_on">Включен режим на засилена защита</string>
-    <string name="hardened_mode_title">Режим на засилена защита</string>
-    <string name="hardened_mode_info_open">За режима на засилена защита</string>
+    <string name="simple_mode_banner" comment="Banner at the top of a settings screen. %1$s = name of the settings section that holds the Simple mode switch. Example: Simple mode is on, so some settings are hidden. You can turn it off in General.">Опростеният режим е включен, затова някои настройки са скрити. Можете да го изключите в раздел „%1$s“.</string>
     <string name="client_role_read_only" comment="Short label of a client role on a segmented button: the phone may only show data">Само за четене</string>
     <string name="client_role_meal_assistant" comment="Short label of a client role on a segmented button: may give boluses and enter carbs">Хранения</string>
     <string name="client_role_caregiver" comment="Short label of a client role on a segmented button: may use everything but not change settings">Болногледач</string>
@@ -437,7 +448,6 @@
     <string name="client_roles_info_open">За ролите</string>
     <string name="client_roles_info">Всеки сдвоен телефон има роля. Главният телефон я проверява при всяка команда, а телефонът показва само това, което ролята му позволява. Нова роля влиза в сила веднага, без ново сдвояване.\n\nСамо за четене: телефонът остава сдвоен, но само показва данни.\n\nХранения: болус, болус калкулатор, бързи действия и въглехидрати. Може също да спре болус, който се изпълнява. Въглехидратите, въведени оттук, могат да накарат кръга да даде повече инсулин.\n\nБолногледач: всичко, което потребителят прави в AAPS, като временни цели, смяна на профил и инсулин, режим на кръга, временен базал, удължен болус, сценарии, събития в Портала за лечения, калибрации и премахване на записи. Не може да променя настройки или шаблони.\n\nАдминистратор: всичко, включително настройките и шаблоните (бързи действия, шаблони за временни цели, сценарии, профили, автоматизации, инсулин).</string>
     <string name="client_read_only_banner">Този телефон е в режим само за четене на главния телефон.</string>
-    <string name="hardened_mode_info">Главният телефон приема промени само от сдвоени клиенти. Той не приема лечения, временни цели, промени на профил, промени на текущия режим или изтривания, направени директно в Nightscout, например през уебсайта или в други приложения. Настройките за приемане на данни от Nightscout са скрити, докато режимът на засилена защита е включен. SMS командите не се засягат.\n\nГлавният телефон продължава да качва всички данни в Nightscout, включително КЗ. Ако получава КЗ от Nightscout, продължава да ги взима оттам.\n\nЗа да заредите историята на нов главен телефон, използвайте Пълна синхронизация в NSClient. Пълната синхронизация взима всичко, което е в Nightscout, включително профилите.\n\nОтдалеченото управление от клиенти изисква работеща WebSocket връзка с Nightscout, както на главния телефон, така и на сдвоените клиенти. Опростеният режим винаги включва режима на засилена защита. За да го изключите, излезте от опростения режим и изключете управлението от клиенти на главния телефон.</string>
     <string name="scene_lock_reason_master_offline">Главният телефон е разкачен</string>
     <string name="scene_lock_reason_control_disabled">Отдалеченият контрол е изключен</string>
     <string name="scene_lock_reason_scene_active">Първо спри вървящия сценарий</string>
@@ -446,6 +456,7 @@
     <string name="clientcontrol_action_cancel_temp_target">Спри временна цел</string>
     <string name="clientcontrol_action_activate_scene">Стартирай сценарий %1$s</string>
     <string name="clientcontrol_action_deactivate_scene">Приключи сценария</string>
+    <string name="clientcontrol_action_change_scene" comment="%1$s=name of the running scene. Shown while the change is sent to the main phone. Example: Change scene Sport">Промяна на сценарий %1$s</string>
     <string name="clientcontrol_action_update_settings">Обнови настройките</string>
     <string name="clientcontrol_action_deliver_bolus">Стартирай болус</string>
     <string name="clientcontrol_action_eat_reminder">Промяна на време на хранене</string>
@@ -591,6 +602,7 @@
     <string name="absolute">Абсолютна</string>
     <string name="waitingforpumpresult">Изчаква резултат от помпата</string>
     <string name="smb_shortname">SMB</string>
+    <string name="smb_not_allowed_now" comment="Read by a screen reader at the BG circle: SMB is on, but the last loop run did not allow it, for example for a high temp target or a low predicted glucose">SMB не е позволен в момента</string>
     <!--    CarbsReq-->
     <string name="carbsreq">%1$d гр допълнителни въглехидрати ще са необходими до %2$d минути</string>
     <string name="basalrate">Базал</string>
@@ -661,7 +673,7 @@
     <string name="uel_ns_queue_cleared">NS ОПАШКАТА Е ИЗЧИСТЕНА</string>
     <string name="uel_ns_settings_copied">NS настройки копирани</string>
     <string name="uel_error_dialog_ok">ДИАЛОГ ЗА ГРЕШКА ОК</string>
-    <string name="uel_error_dialog_mute">ДИАЛОГ ЗА ГРЕШКА ЗАГЛУШЕН</string>
+    <string name="uel_error_dialog_mute">ЗАГЛУШАВАНЕ НА ДИАЛОГ ЗА ГРЕШКА</string>
     <string name="uel_error_dialog_mute_5min">ДИАЛОГ ЗА ГРЕШКА ЗАГЛУШЕН ЗА 5 МИН</string>
     <string name="uel_objective_started">ЦЕЛТА Е СТАРТИРАНА</string>
     <string name="uel_objective_unstarted">СТАРТИРАНЕТО НА ЦЕЛТА Е ОТМЕНЕНО</string>
@@ -703,6 +715,7 @@
     <string name="uel_running_mode_updarted">ТЕКУЩ РЕЖИМ ОБНОВЕН АКТИВИРАН</string>
     <string name="uel_scene_activated">СЦЕНАРИЙ АКТИВИРАН</string>
     <string name="uel_scene_deactivated">СЦЕНАРИЙ ДЕАКТИВИРАН</string>
+    <string name="uel_scene_changed">СЦЕНАРИЙ ПРОМЕНЕН</string>
     <string name="uel_remote_config_changed">ОТДАЛЕЧЕНАТА КОНФИГУРАЦИЯ Е СМЕНЕНА</string>
     <!-- HardLimits -->
     <string name="temp_target_low_target">Долна стойност на временната цел</string>
@@ -718,6 +731,7 @@
     <string name="no_profile_selected">Няма избран профил</string>
     <string name="missing_profile_name">Няма име на профила</string>
     <string name="profile_clone_name" comment="Name of a cloned profile. %1$s=name of the original profile. Example: Normal copy">%1$s копие</string>
+    <string name="profile_clone_name_numbered" comment="Name of a cloned profile when the name without a number is already used. %1$s=name of the original profile, %2$d=number, 2 or more. Example: Normal copy 2">%1$s копие %2$d</string>
     <string name="profile_not_saved_activate">Профила не е запазен. Моля съхранете го преди активация.</string>
     <string name="profile_basal_not_compatible_with_pump">Базалът не се поддържа от помпата. Намалете процента или стойността на базала.</string>
     <string name="profile_basal_below_pump_minimum">Базалът е под минималния за текущата помпа и не може да бъде активиран. Увеличете процента или коригирайте базала.</string>
@@ -726,7 +740,7 @@
     <string name="error_in_isf_values">Грешка в стойностите на чувствителност ISF</string>
     <string name="error_in_basal_values">Грешка в базалите</string>
     <string name="error_in_target_values">Грешка в целевите захари</string>
-    <string name="profile_name_contains_dot">Някой от имената на профили съдържат точки.\nТова е непозволено от NS.\nПрофилите няма да се качат в NS.</string>
+    <string name="profile_name_contains_dot">Някои имена на профили съдържат точки.\nNS не поддържа това.\nПрофилите няма да бъдат качени в NS.</string>
     <string name="invalid_profile_not_accepted">Грешен профил %1$s не може да бъде качен в NS</string>
     <string name="errors">Грешки</string>
     <!-- Command Queue + readStatus reasons -->
@@ -789,6 +803,7 @@
     <string name="wizard_set_alarm">Напомни ми</string>
     <string name="eat_reminder_title">Време е за ядене</string>
     <string name="eat_reminder_countdown" comment="Time left until it is time to eat, as minutes:seconds. %1$d=minutes, %2$02d=seconds with two digits. Example: 12:05">%1$d:%2$02d</string>
+    <string name="eat_reminder_rings_at" comment="The running eat reminder in the notification stream. %1$s=time of day. Example: Rings at 19:25">Звъни в %1$s</string>
     <string name="eat_reminder_total_wait" comment="The whole wait of the eat reminder, from the start until it rings. Each +5 min makes it longer. %1$s=length with unit. Example: Total wait: 25 min">Общо изчакване: %1$s</string>
     <string name="eat_reminder_rung">Времето изтече</string>
     <string name="eat_reminder_extend" comment="Button that moves the eat reminder later. %1$d=minutes. Example: +5 min">+%1$d мин</string>
@@ -889,9 +904,11 @@
     <string name="preferences_export_canceled">Експортът е спрян! Настройките НЕ СА ЕКСПОРТИРАНИ!</string>
     <!-- <unattended_export result messages> -->
     <string name="export_result_message_exported">Настройките са експортирани</string>
-    <string name="export_result_message_failed">Експорт на настройки СЕ ИЗДЪНИ!</string>
+    <string name="export_result_message_failed">Експортът на настройки НЕ УСПЯ!</string>
+    <string name="export_result_message_cloud_failed">Настройките са експортирани локално, но експортът в клауда НЕ УСПЯ!</string>
+    <string name="export_result_message_local_failed">Настройките са експортирани в клауда, но локалният експорт НЕ УСПЯ!</string>
     <string name="export_result_message_about_to_expire">Настройките са експортирани: паролата изтича скоро. Експортирайте ръчно и потвърдете паролата.</string>
-    <string name="export_result_message_expired">Експорт на настройките е невъзможен: изтекла парола. Експортирайте ръчно и я въведете отново.</string>
+    <string name="export_result_message_expired">Експортът на настройките е отменен: паролата е изтекла. Експортирайте ръчно и въведете паролата отново!</string>
     <string name="export_result_message_disabled">Внимание (автоматизация): експортът на настройки не е позволен!</string>
     <!-- Cloud export -->
     <string name="export_cloud_success">Експорт в клауда успешен!</string>
@@ -998,7 +1015,7 @@
     <string name="cannula">Игла</string>
     <string name="patch_pump">Пач помпа</string>
     <!-- Site Rotation -->
-    <string name="select_location">Натиснете долу за избор на място</string>
+    <string name="select_location">Натиснете по-долу, за да изберете мястото</string>
     <!-- About -->
     <string name="cta_dont_kill_my_app_info">Don\'t kill my app? (как телефонът да не спира приложението)</string>
     <string name="fabric_upload_disabled">Качването на логове е изключено!</string>
@@ -1047,7 +1064,8 @@
     <string name="unsaved_changes">Незаписани промени</string>
     <string name="unsaved_changes_message">Има незаписани промени. Какво правим?</string>
     <string name="discard">Изхвърли</string>
-    <string name="ic_dynamic_label_warning">Алгоритъмът може да прави динамична калкулация на инс/въгл. Стойностите ще се използват като резерва при липсващи данни или като отправна точка</string>
+    <string name="discard_device" comment="Button that throws away a used patch or pod. Not the same as discarding unsaved changes in a dialog.">Изхвърли</string>
+    <string name="ic_dynamic_label_warning">Вашият алгоритъм може да изчислява IC динамично. Стойностите по-долу могат да се използват само като резерва при липсващи данни или само като отправна стойност</string>
     <string name="isf_dynamic_label_warning">Алгоритъмът може да направи динамична калкулация на ISF. /стойностите долу ще се използват като резерва при липсващи данни или само като рефентни</string>
     <string name="add_time_block">Добави времева част</string>
     <string name="remove_entry">Премахни запис</string>
@@ -1064,9 +1082,10 @@
     <string name="wiki_search_offline">Търсенето в документацията изисква интернет</string>
     <string name="no_search_results">Няма резултати</string>
     <string name="search_plugin_disabled">Плъгин %1$s е изключен</string>
+    <string name="search_recent">Последни търсения</string>
+    <string name="search_history_remove">Премахни от последните търсения</string>
     <!--    Food Management -->
     <string name="food_management">Храна</string>
-    <string name="food_deleted">Изтрита храна</string>
     <string name="edit_food">Редакция храна</string>
     <string name="add_food">Добави храна</string>
     <string name="name">Име</string>
@@ -1074,13 +1093,13 @@
     <string name="subcategory">Подкатегория</string>
     <string name="portion">Порция</string>
     <string name="unit_label">Единица</string>
-    <string name="undo">Отмяна</string>
     <string name="no_data">Няма данни</string>
     <string name="manage_food_desc">Редактирай записи за хранене</string>
     <string name="label_carbs_g">Въглехидрати (гр)</string>
     <string name="label_fat_g">Мазнини (гр)</string>
     <string name="label_protein_g">Протеини (гр)</string>
     <string name="label_energy_kj">Енергия (kJ)</string>
+    <string name="food_not_on_master" comment="%1$s=name of the food. Example: Apple">На главния телефон няма храната %1$s.</string>
     <!--    Log Settings-->
     <string name="nav_logsettings">Настройки на логовете</string>
     <string name="resettodefaults">Възстанови настройките по подразбиране</string>
@@ -1110,6 +1129,7 @@
     <string name="import_apply_message" comment="%1$d=how many settings change. Example: Settings to change: 34.">Настройки за промяна: %1$d. Променените плъгини ще бъдат рестартирани.</string>
     <string name="import_apply_message_pump_kept" comment="%1$d=how many settings change, %2$d=how many pump settings are left untouched. Example: Settings to change: 34. Pump settings kept: 6.">Настройки за промяна: %1$d. Запазени настройки на помпата: %2$d, за да продължи да работи помпата ви.</string>
     <string name="import_pump_fell_back" comment="%1$s=name of the pump driver now active, e.g. Virtual pump. Shown when an import left no pump selected.">Импортираните настройки сочат към помпа, която този телефон няма. Активна е %1$s — проверете настройките на помпата.</string>
+    <string name="import_insulin_added" comment="%1$s=insulin name(s) from the old backup, e.g. Free-Peak Oref 38m 6h U100. Shown after importing a backup from AAPS 3.x.">Добавени към списъка ви с инсулини от архива: %1$s. Още не се използват: изберете правилния, когато активирате профила си, и направете това, преди Nightscout да изтегли по-старите ви лечения.</string>
     <string name="import_applying">Прилагане на настройките…</string>
     <string name="import_replace_pump_settings">Замени и настройките на помпата</string>
     <string name="import_replace_pump_settings_summary">Оставете изключено, за да запазите помпата, с която е сдвоен този телефон. Включете, когато възстановявате на нов телефон със същата помпа.</string>
@@ -1140,7 +1160,6 @@
     <string name="graph_bg">Графика на КЗ</string>
     <string name="graph_height">Височина на графика [dp]</string>
     <string name="predictions_shortname" comment="Short label for Predictions graph series">ПРЕДВ</string>
-    <string name="basal_shortname" comment="Short label for Basal, used in graph labels">БАЗА</string>
     <!-- Graph series short names (used as graph labels, keep very short) -->
     <string name="deviation_shortname" comment="Short label for Deviations graph series">Откл</string>
     <string name="activity_shortname" comment="Short label for Activity graph series">ДЕЙСТВ</string>
@@ -1206,5 +1225,6 @@
     <string name="units_sec">сек</string>
     <string name="units_years">г</string>
     <string name="prefs_range_title">Диапазон за визуализация</string>
+    <string name="pump_stopped_bolus" comment="%1$s=insulin given, with unit. Example: 0.30 U">Помпата спря болуса след %1$s. Проверете помпата преди следващия болус.</string>
     <string name="secrets_not_protected">На този компютър не е намерено системно хранилище за ключове. Ключовете, които защитават настройките ви и сдвояването с главния телефон, се пазят във файлове до данните, така че всеки, който получи копие на файловете ви, получава и тях. В Linux инсталирайте и стартирайте хранилище за ключове (keyring, например GNOME Keyring или KWallet), след което стартирайте AAPS отново.</string>
 </resources>

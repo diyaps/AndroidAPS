@@ -144,6 +144,7 @@ current_sequence_number|MedtrumIntNonKey|true
 daily_max_insulin|MedtrumIntKey|true
 dana_ble5_pairingkey%s|DanaStringComposedKey|true
 dana_rs_bt_selector|DanaIntentKey|false
+danar_bolus_in_progress|DanaStringNonKey|false
 danar_bt_name|DanaStringNonKey|true
 danar_password|DanaIntNonKey|true
 danar_useextended|DanaBooleanKey|true
@@ -158,7 +159,6 @@ danars_v3_randompairing_key_%s|DanaStringComposedKey|true
 danars_v3_randomsync_key_%s|DanaStringComposedKey|true
 device_type|MedtrumIntNonKey|true
 dexcom_lognssensorchange|BooleanKey|true
-dexcomg5_nsupload|BooleanKey|true
 diaconn_bt_selector|DiaconnIntentKey|false
 diaconn_g8_appuid|DiaconnStringNonKey|true
 diaconn_g8_cloudsend|DiaconnBooleanKey|true
@@ -321,22 +321,11 @@ ns_glucose_value_last_sync|NsclientLongKey|false
 ns_log_app_started_event|BooleanKey|true
 ns_profile_store_last_synced_timestamp|NsclientLongKey|false
 ns_profile_switch_last_synced_id|NsclientLongKey|false
-ns_receive_carbs|BooleanKey|true
-ns_receive_cgm|BooleanKey|true
-ns_receive_insulin|BooleanKey|true
-ns_receive_profile_store|BooleanKey|true
-ns_receive_profile_switch|BooleanKey|true
-ns_receive_running_mode|BooleanKey|true
-ns_receive_tbr_eb|BooleanKey|true
-ns_receive_temp_target|BooleanKey|true
-ns_receive_therapy_events|BooleanKey|true
 ns_running_mode_last_synced_id|NsclientLongKey|false
 ns_sync_slow|BooleanKey|true
 ns_temporary_basal_last_synced_id|NsclientLongKey|false
 ns_temporary_target_last_sync|NsclientLongKey|false
 ns_therapy_event_last_sync|NsclientLongKey|false
-ns_upload|BooleanKey|true
-ns_use_ws|BooleanKey|true
 ns_wifi_ssids|StringKey|true
 ns_wifi|BooleanKey|true
 nsclient_control_authorized_clients|StringNonKey|false
@@ -359,7 +348,9 @@ nsclient_control_secret_replaced|BooleanNonKey|false
 nsclient_control_signed_at|LongNonKey|false
 nsclient_control_signing_private_enc|StringNonKey|false
 nsclient_control_signing_public|StringNonKey|false
+nsclient_sync_change_notice_shown|BooleanNonKey|true
 nsclient_token|StringKey|true
+nsclient_version_warned_at|LongNonKey|false
 nsclientinternal_api_secret|StringKey|true
 nsclientinternal_url|StringKey|true
 oh_charging_only|BooleanKey|true
@@ -425,6 +416,7 @@ rs_logcanulachange|DanaBooleanKey|true
 rs_loginsulinchange|DanaBooleanKey|true
 scan_on_connection_error|MedtrumBooleanKey|true
 scene_definitions|StringNonKey|true
+search_history|StringNonKey|false
 sensitivity_raises_target|BooleanKey|true
 set_neutral_temps|MedtronicBooleanPreferenceKey|true
 settings_password|StringKey|true
@@ -507,7 +499,6 @@ vacuum_in_progress|BooleanNonKey|false
 virtual_pump_is_suspended|VirtualBooleanNonPreferenceKey|true
 virtual_pump_serial_number|VirtualStringNonPreferenceKey|true
 virtualpump_type|StringKey|true
-virtualpump_uploadstatus|BooleanKey|true
 wear_broadcast_data|BooleanKey|true
 wear_custom_watchface_autorization|BooleanKey|true
 wear_cwf_author_version|StringNonKey|true

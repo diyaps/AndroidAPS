@@ -8,7 +8,6 @@ import app.aaps.core.interfaces.nsclient.NSClientRepository
 import app.aaps.core.interfaces.rx.bus.RxBus
 import app.aaps.core.interfaces.rx.events.EventConfigBuilderChange
 import app.aaps.core.interfaces.utils.DateUtil
-import app.aaps.core.keys.BooleanKey
 import app.aaps.core.keys.interfaces.Preferences
 import app.aaps.core.nssdk.interfaces.RunningConfiguration
 import app.aaps.core.nssdk.localmodel.clientcontrol.ClientState
@@ -111,9 +110,9 @@ class RunningConfigurationPublisher(
             // Publish on connect, not blindly at plugin start (the NS connection may not be ready yet,
             // so a start-time publish would just fail silently). When WS is used, the WS-connect collector
             // below owns the initial publish (it fires on first connect, or immediately if already
-            // connected). In poll mode there is no WS connect event to hook, so fall back to a start-time
-            // publish there.
-            if (!preferences.get(BooleanKey.NsClient3UseWs)) {
+            // connected). A master without a WebSocket (no client control, NS not its BG source) has no WS
+            // connect event to hook, so fall back to a start-time publish there.
+            if (!nsClientV3Plugin().websocketNeeded) {
                 publishColdOrRetry()
                 publishHot()
             }
@@ -188,12 +187,12 @@ class RunningConfigurationPublisher(
     }
 
     // Cold doc: full plugin/overview/definition config + the authorized-clients roster.
-    // Returns true if a doc was published, false if it was not (pump not initialized yet, no Nightscout client, or the
+    // Returns true if a doc was published, false if it was not (app not initialized yet, no Nightscout client, or the
     // upload failed).
     private suspend fun publishCold(): Boolean {
         val base = runningConfiguration.configuration()
         if (base.isEmpty()) {
-            aapsLogger.debug(LTag.NSCLIENT, "Running configuration empty: the pump is not initialized yet")
+            aapsLogger.debug(LTag.NSCLIENT, "Running configuration empty: the app is not initialized yet")
             return false
         }
         // Append the authorized-clients roster directly on the runningConfig doc — the
@@ -204,7 +203,7 @@ class RunningConfigurationPublisher(
             .filter { it.state == ClientState.Active }
         // kotlinx JsonObject is immutable, so the doc is rebuilt instead of edited in place: the original
         // keys in their original order, and authorizedClients appended last. The client-control switch
-        // travels in syncedPrefs like every other cold key; nothing here changes it. Hardened mode keeps
+        // travels in syncedPrefs like every other cold key; nothing here changes it. The master keeps
         // the WebSocket on while the switch is on, so "on" always means the master can serve commands.
         val payload = buildJsonObject {
             base.forEach { (key, value) -> put(key, value) }

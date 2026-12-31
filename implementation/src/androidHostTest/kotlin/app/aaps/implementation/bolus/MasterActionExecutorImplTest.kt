@@ -2,12 +2,15 @@ package app.aaps.implementation.bolus
 
 import app.aaps.core.data.configuration.Constants
 import app.aaps.core.data.iob.CobInfo
+import app.aaps.core.data.model.ActiveSceneState
 import app.aaps.core.data.model.BCR
 import app.aaps.core.data.model.BS
 import app.aaps.core.data.model.GlucoseUnit
 import app.aaps.core.data.model.ICfg
 import app.aaps.core.data.model.PS
 import app.aaps.core.data.model.RM
+import app.aaps.core.data.model.Scene
+import app.aaps.core.data.model.SceneLifecycle
 import app.aaps.core.data.model.TE
 import app.aaps.core.data.model.TT
 import app.aaps.core.data.pump.defs.PumpDescription
@@ -36,15 +39,18 @@ import app.aaps.core.interfaces.profile.EffectiveProfile
 import app.aaps.core.interfaces.profile.ProfileStore
 import app.aaps.core.interfaces.pump.BolusProgressData
 import app.aaps.core.interfaces.pump.DetailedBolusInfo
+import app.aaps.core.interfaces.pump.ECarbs
 import app.aaps.core.interfaces.pump.PumpWithConcentration
 import app.aaps.core.interfaces.pump.defs.fillFor
 import app.aaps.core.interfaces.queue.Command
 import app.aaps.core.interfaces.queue.CommandQueue
 import app.aaps.core.interfaces.queue.SmbPause
 import app.aaps.core.interfaces.rx.weardata.EventData
+import app.aaps.core.interfaces.scenes.ActiveSceneSync
 import app.aaps.core.keys.interfaces.ClientRole
 import app.aaps.core.objects.constraints.ConstraintObject
 import app.aaps.core.objects.profile.ProfileSealed
+import app.aaps.core.objects.runningMode.PumpCommandGate
 import app.aaps.core.objects.runningMode.RunningModeGuard
 import app.aaps.core.objects.wizard.BolusWizard
 import app.aaps.core.objects.wizard.QuickWizard
@@ -73,10 +79,9 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
 /**
- * Focused tests for the canonical [MasterActionExecutorImpl.deliverWizardBolus] entry point — the shared
- * end state that the phone wizard dialog and the watch quick-wizard both funnel into. Asserts the
- * recorded [DetailedBolusInfo] fields, the user-entry log values, and that the BCR is persisted exactly
- * once. `appScope` is `Unconfined` so the bolus coroutine runs synchronously within the call.
+ * Tests for [MasterActionExecutorImpl]: prepare and confirm of every entry (wizard, quick-wizard, batch), the
+ * recorded [DetailedBolusInfo] fields, the user-entry log values, and that the BCR is persisted exactly once.
+ * `appScope` is `Unconfined` so the bolus coroutine runs synchronously within the call.
  */
 class MasterActionExecutorImplTest : TestBaseWithProfile() {
 
@@ -91,6 +96,7 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
     @Mock lateinit var bolusProgressData: BolusProgressData
     @Mock lateinit var masterRecordWriter: MasterRecordWriter
     @Mock lateinit var eatReminder: EatReminder
+    @Mock lateinit var activeSceneSync: ActiveSceneSync
 
     // Real: the tests below read whether a pause is on, and confirm() checks it.
     private val smbPause by lazy { SmbPauseImpl(aapsLogger, dateUtil) }
@@ -98,7 +104,7 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
     private fun create() = MasterActionExecutorImpl(
         aapsLogger, baseText, config, quickWizard, bolusWizardProvider, profileFunction, profileRepository, iobCobCalculator, constraintsChecker, activePlugin,
         runningModeGuard, commandQueue, persistenceLayer, uel, loop, dateUtil, decimalFormatter, profileUtil, automation, notificationManager, bolusProgressData,
-        CoroutineScope(Dispatchers.Unconfined), masterRecordWriter, smbPause, eatReminder
+        CoroutineScope(Dispatchers.Unconfined), masterRecordWriter, smbPause, eatReminder, activeSceneSync
     )
 
     // The base mocks ConstraintsChecker without a default answer; the FIXED/batch cap path needs a passthrough.
@@ -114,23 +120,18 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
     }
 
     @Test
-    fun deliverWizardBolus_recordsCanonicalBolusWizardAndPersistsBcrOnce() = runTest {
-        whenever(runningModeGuard.rejectionMessage(any())).thenReturn(null)
+    fun confirm_wizard_recordsCanonicalBolusWizardAndPersistsBcrOnce() = runTest {
+        whenever(constraintsChecker.applyBolusConstraints(any())).thenAnswer { it.getArgument<Constraint<Double>>(0) }
         whenever(commandQueue.bolus(anyOrNull())).thenReturn(pumpEnactResultProvider().success(true))
         val bcr = mock<BCR>()
+        whenever(bcr.glucoseValue).thenReturn(120.0)
         val executor = create()
+        val prepared = preparedManualWizard(
+            calculated = 2.0, afterConstraints = 2.0, carbs = 30, executor = executor, carbTime = 20, notes = "lunch", bcr = bcr
+        ) as MasterActionExecutor.PrepareResult.Preview
 
         val before = dateUtil.now()
-        executor.deliverWizardBolus(
-            insulin = 2.0,
-            carbs = 30,
-            carbTimeMinutes = 20,
-            mgdlGlucose = 120.0,
-            bolusCalculatorResult = bcr,
-            notes = "lunch",
-            source = Sources.WizardDialog,
-            onError = { }
-        )
+        executor.confirm(prepared.bolusId, Sources.WizardDialog, { })
         val after = dateUtil.now()
 
         val dbiCaptor = argumentCaptor<DetailedBolusInfo>()
@@ -161,21 +162,13 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
     }
 
     @Test
-    fun deliverWizardBolus_bolusOnly_omitsGlucoseAndDoesNotPersistNullBcr() = runTest {
-        whenever(runningModeGuard.rejectionMessage(any())).thenReturn(null)
+    fun confirm_wizardBolusOnly_logsABolus() = runTest {
+        whenever(constraintsChecker.applyBolusConstraints(any())).thenAnswer { it.getArgument<Constraint<Double>>(0) }
         whenever(commandQueue.bolus(anyOrNull())).thenReturn(pumpEnactResultProvider().success(true))
         val executor = create()
+        val prepared = preparedManualWizard(calculated = 1.0, afterConstraints = 1.0, carbs = 0, executor = executor) as MasterActionExecutor.PrepareResult.Preview
 
-        executor.deliverWizardBolus(
-            insulin = 1.0,
-            carbs = 0,
-            carbTimeMinutes = 0,
-            mgdlGlucose = null,
-            bolusCalculatorResult = null,
-            notes = null,
-            source = Sources.QuickWizard,
-            onError = { }
-        )
+        executor.confirm(prepared.bolusId, Sources.QuickWizard, { })
 
         val dbiCaptor = argumentCaptor<DetailedBolusInfo>()
         verify(commandQueue).bolus(dbiCaptor.capture())
@@ -183,9 +176,7 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
         assertThat(dbi.eventType).isEqualTo(TE.Type.BOLUS_WIZARD)
         assertThat(dbi.insulin).isEqualTo(1.0)
         assertThat(dbi.carbs).isEqualTo(0.0)
-        // mgdlGlucose null → glucoseType is left untouched (not forced to MANUAL)
-        assertThat(dbi.mgdlGlucose).isNull()
-        assertThat(dbi.glucoseType).isNull()
+        assertThat(dbi.eCarbs).isNull()
 
         val uelValues = argumentCaptor<List<ValueWithUnit>>()
         verify(uel).log(eq(Action.BOLUS), eq(Sources.QuickWizard), anyOrNull(), uelValues.capture())
@@ -193,8 +184,116 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
             ValueWithUnit.TEType(TE.Type.BOLUS_WIZARD),
             ValueWithUnit.Insulin(1.0)
         ).inOrder()
+    }
 
-        verify(persistenceLayer, never()).insertOrUpdateBolusCalculatorResult(any())
+    // ---- eCarbs are stored exactly when the carbs of the same meal are (#5491) ----
+
+    /** With insulin the pump decides: the eCarbs go with the bolus, one queue call, and the queue stores them after it. */
+    @Test
+    fun confirm_wizardWithECarbs_sendsThemWithTheBolus() = runTest {
+        whenever(constraintsChecker.applyBolusConstraints(any())).thenAnswer { it.getArgument<Constraint<Double>>(0) }
+        whenever(commandQueue.bolus(anyOrNull())).thenReturn(pumpEnactResultProvider().success(true))
+        val executor = create()
+        val prepared = preparedManualWizard(
+            calculated = 2.0, afterConstraints = 2.0, carbs = 80, executor = executor, notes = "pizza",
+            eCarbsGrams = 35, eCarbsDelayMinutes = 60, eCarbsDurationHours = 3
+        ) as MasterActionExecutor.PrepareResult.Preview
+
+        val now = dateUtil.now()
+        executor.confirm(prepared.bolusId, Sources.WizardDialog, { })
+
+        val dbiCaptor = argumentCaptor<DetailedBolusInfo>()
+        verify(commandQueue, times(1)).bolus(dbiCaptor.capture())
+        assertThat(dbiCaptor.firstValue.carbs).isEqualTo(80.0)
+        assertThat(dbiCaptor.firstValue.eCarbs).isEqualTo(ECarbs(grams = 35, timestamp = now + T.mins(60).msecs(), durationHours = 3, delayMinutes = 60))
+        // Still the same line in the user entry log
+        verify(uel).log(
+            eq(Action.EXTENDED_CARBS), eq(Sources.WizardDialog), eq("pizza"),
+            eq(listOf(ValueWithUnit.Timestamp(now + T.mins(60).msecs()), ValueWithUnit.Gram(35), ValueWithUnit.Minute(60), ValueWithUnit.Hour(3)))
+        )
+    }
+
+    /** A bolus the running mode refuses stores no carbs, so it must not leave its eCarbs either. */
+    @Test
+    fun confirm_wizardWithECarbs_bolusRefused_noECarbs() = runTest {
+        whenever(constraintsChecker.applyBolusConstraints(any())).thenAnswer { it.getArgument<Constraint<Double>>(0) }
+        val executor = create()
+        val prepared = preparedManualWizard(
+            calculated = 2.0, afterConstraints = 2.0, carbs = 80, executor = executor,
+            eCarbsGrams = 35, eCarbsDelayMinutes = 60, eCarbsDurationHours = 3
+        ) as MasterActionExecutor.PrepareResult.Preview
+        whenever(runningModeGuard.rejectionMessage(any())).thenReturn("suspended")
+        var error: MasterActionExecutor.Failure? = null
+
+        executor.confirm(prepared.bolusId, Sources.WizardDialog, { error = it })
+
+        assertThat(error).isNotNull()
+        verify(commandQueue, never()).bolus(anyOrNull())
+        verify(uel, never()).log(eq(Action.EXTENDED_CARBS), any(), anyOrNull(), any<List<ValueWithUnit>>())
+    }
+
+    /** Without insulin nothing waits for a pump: the carbs and the eCarbs are both stored at once, as before. */
+    @Test
+    fun confirm_wizardCarbsOnlyWithECarbs_storesThemAtOnce() = runTest {
+        whenever(constraintsChecker.applyBolusConstraints(any())).thenAnswer { it.getArgument<Constraint<Double>>(0) }
+        whenever(commandQueue.bolus(anyOrNull())).thenReturn(pumpEnactResultProvider().success(true))
+        val executor = create()
+        val prepared = preparedManualWizard(
+            calculated = 0.0, afterConstraints = 0.0, carbs = 80, executor = executor,
+            eCarbsGrams = 35, eCarbsDelayMinutes = 60, eCarbsDurationHours = 3
+        ) as MasterActionExecutor.PrepareResult.Preview
+
+        executor.confirm(prepared.bolusId, Sources.WizardDialog, { })
+
+        val dbiCaptor = argumentCaptor<DetailedBolusInfo>()
+        verify(commandQueue, times(2)).bolus(dbiCaptor.capture())
+        assertThat(dbiCaptor.firstValue.carbs).isEqualTo(80.0)
+        assertThat(dbiCaptor.firstValue.eCarbs).isNull()
+        assertThat(dbiCaptor.secondValue.insulin).isEqualTo(0.0)
+        assertThat(dbiCaptor.secondValue.carbs).isEqualTo(35.0)
+        assertThat(dbiCaptor.secondValue.carbsDuration).isEqualTo(T.hours(3).msecs())
+    }
+
+    /** A FIXED entry with insulin (Treatment dialog, or a QuickWizard batch) sends its eCarbs with the bolus too. */
+    @Test
+    fun confirm_fixedBolusWithECarbs_sendsThemWithTheBolus() = runTest {
+        whenever(runningModeGuard.rejectionMessage(any())).thenReturn(null)
+        whenever(commandQueue.bolus(anyOrNull())).thenReturn(pumpEnactResultProvider().success(true))
+        stubPassthroughConstraints()
+        val executor = create()
+        val bolus = BatchAction.Bolus(
+            insulin = 1.0, carbs = 20, carbsTimeOffsetMinutes = 0, carbsDurationHours = 0, recordOnly = false, notes = "", timestamp = 0L, iCfg = null,
+            eCarbsGrams = 35, eCarbsDelayMinutes = 60, eCarbsDurationHours = 3
+        )
+        val prepared = executor.prepareBatch(listOf(bolus)) as MasterActionExecutor.PrepareResult.Preview
+
+        val now = dateUtil.now()
+        executor.confirm(prepared.bolusId, Sources.QuickWizard, { })
+
+        val dbiCaptor = argumentCaptor<DetailedBolusInfo>()
+        verify(commandQueue, times(1)).bolus(dbiCaptor.capture())
+        assertThat(dbiCaptor.firstValue.insulin).isEqualTo(1.0)
+        assertThat(dbiCaptor.firstValue.eCarbs).isEqualTo(ECarbs(grams = 35, timestamp = now + T.mins(60).msecs(), durationHours = 3, delayMinutes = 60))
+    }
+
+    /** A FIXED carbs-only entry has no bolus to wait for: its eCarbs are stored at once, beside the carbs. */
+    @Test
+    fun confirm_fixedCarbsOnlyWithECarbs_storesThemAtOnce() = runTest {
+        whenever(commandQueue.bolus(anyOrNull())).thenReturn(pumpEnactResultProvider().success(true))
+        stubPassthroughConstraints()
+        val executor = create()
+        val carbs = BatchAction.Bolus(
+            insulin = 0.0, carbs = 20, carbsTimeOffsetMinutes = 0, carbsDurationHours = 0, recordOnly = false, notes = "", timestamp = 0L, iCfg = null,
+            eCarbsGrams = 35, eCarbsDelayMinutes = 60, eCarbsDurationHours = 3
+        )
+        val prepared = executor.prepareBatch(listOf(carbs)) as MasterActionExecutor.PrepareResult.Preview
+
+        executor.confirm(prepared.bolusId, Sources.CarbDialog, { })
+
+        val dbiCaptor = argumentCaptor<DetailedBolusInfo>()
+        verify(commandQueue, times(2)).bolus(dbiCaptor.capture())
+        assertThat(dbiCaptor.allValues.map { it.carbs }).containsExactly(20.0, 35.0).inOrder()
+        assertThat(dbiCaptor.allValues.map { it.eCarbs }).containsExactly(null, null)
     }
 
     @Test
@@ -518,7 +617,12 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
         carbs: Int = 20,
         executor: MasterActionExecutorImpl = create(),
         carbTime: Int = 0,
-        alarm: Boolean = false
+        alarm: Boolean = false,
+        notes: String = "",
+        bcr: BCR = mock(),
+        eCarbsGrams: Int = 0,
+        eCarbsDelayMinutes: Int = 0,
+        eCarbsDurationHours: Int = 0
     ): MasterActionExecutor.PrepareResult {
         whenever(config.appInitialized).thenReturn(true)
         whenever(runningModeGuard.rejectionMessage(any())).thenReturn(null)
@@ -542,7 +646,7 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
         // Read before the stubbing: dateUtil is a mock too, and a mock call inside thenReturn breaks the stubbing.
         val now = dateUtil.now()
         whenever(bw.timeStamp).thenReturn(now)
-        whenever(bw.createBolusCalculatorResult()).thenReturn(mock<BCR>())
+        whenever(bw.createBolusCalculatorResult()).thenReturn(bcr)
         whenever(bw.buildWizardDetail()).thenReturn(
             EventData.WizardDetail(
                 totalInsulin = calculated, carbs = carbs, insulinFromBG = 0.0, insulinFromTrend = 0.0, insulinFromCOB = 0.0, insulinFromCarbs = calculated,
@@ -552,7 +656,8 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
         )
         val inputs = MasterActionExecutor.WizardInputs(
             bg = 0.0, carbs = carbs, percentage = 100, directCorrection = 0.0, carbTime = carbTime, useBg = false, useCob = false, useIob = false,
-            useTt = false, useTrend = false, alarm = alarm, notes = ""
+            useTt = false, useTrend = false, alarm = alarm, notes = notes,
+            eCarbsGrams = eCarbsGrams, eCarbsDelayMinutes = eCarbsDelayMinutes, eCarbsDurationHours = eCarbsDurationHours
         )
         return executor.prepareWizard(inputs)
     }
@@ -795,6 +900,97 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
         // Decision B: a target-LOWERING eating-soon TT is NOT applied when the bolus fails (else the loop chases the low).
         verify(persistenceLayer, never()).insertAndCancelCurrentTemporaryTarget(any(), any(), any(), anyOrNull(), any())
         verify(commandQueue, never()).bolus(anyOrNull())
+    }
+
+    // ---- A running scene owns the temp target and the profile ------------------------------------------------------
+
+    private fun sceneRunning(lifecycle: SceneLifecycle = SceneLifecycle.ACTIVE) {
+        // Built before whenever(): reading dateUtil, a mock, inside it would be a stubbing inside a stubbing
+        val state = ActiveSceneState(scene = Scene(id = "s1", name = "Sport"), activatedAt = dateUtil.now() - T.mins(10).msecs(), durationMs = T.hours(1).msecs(), lifecycle = lifecycle)
+        whenever(activeSceneSync.getActiveState()).thenReturn(state)
+    }
+
+    private val refusedByScene = "Scene \"Sport\" is running. Change it in the scene or end the scene first."
+
+    @Test
+    fun prepareBatch_aTempTargetAloneIsRefusedWhileASceneRuns() = runTest {
+        sceneRunning()
+
+        val result = create().prepareBatch(listOf(targetAction))
+
+        assertThat((result as MasterActionExecutor.PrepareResult.Error).message).isEqualTo(refusedByScene)
+    }
+
+    @Test
+    fun prepareBatch_aProfileSwitchIsRefusedWhileASceneRuns() = runTest {
+        sceneRunning()
+
+        val result = create().prepareBatch(listOf(BatchAction.ProfileSwitch(percentage = 80, timeShiftHours = 0, durationMinutes = 60)))
+
+        assertThat((result as MasterActionExecutor.PrepareResult.Error).message).isEqualTo(refusedByScene)
+    }
+
+    /** A hypo is no time to end the scene first */
+    @Test
+    fun prepareBatch_aHypoTempTargetIsAllowedWhileASceneRuns() = runTest {
+        stubPassthroughConstraints()
+        sceneRunning()
+        val hypo = BatchAction.TempTarget(reason = TT.Reason.HYPOGLYCEMIA.text, lowMgdl = 120.0, highMgdl = 120.0, durationMinutes = 60, startOffsetMinutes = 0)
+
+        assertThat(create().prepareBatch(listOf(hypo))).isInstanceOf(MasterActionExecutor.PrepareResult.Preview::class.java)
+    }
+
+    private val cancelTarget = BatchAction.TempTarget(reason = TT.Reason.CUSTOM.text, lowMgdl = 0.0, highMgdl = 0.0, durationMinutes = 0, startOffsetMinutes = 0)
+
+    private suspend fun targetInForce(reason: TT.Reason) {
+        val tt = TT(timestamp = dateUtil.now() - T.mins(10).msecs(), duration = T.hours(1).msecs(), reason = reason, lowTarget = 120.0, highTarget = 120.0)
+        whenever(persistenceLayer.getTemporaryTargetActiveAt(any())).thenReturn(tt)
+    }
+
+    /** The scene's own target is Custom, so nobody ends it from outside while the scene runs */
+    @Test
+    fun prepareBatch_theEndOfTheScenesTempTargetIsRefusedWhileASceneRuns() = runTest {
+        sceneRunning()
+        targetInForce(TT.Reason.CUSTOM)
+
+        val result = create().prepareBatch(listOf(cancelTarget))
+
+        assertThat((result as MasterActionExecutor.PrepareResult.Error).message).isEqualTo(refusedByScene)
+    }
+
+    /** A Hypo temp target set during the scene can be ended from everywhere, as it was set */
+    @Test
+    fun prepareBatch_theEndOfAHypoTempTargetIsAllowedWhileASceneRuns() = runTest {
+        stubPassthroughConstraints()
+        sceneRunning()
+        targetInForce(TT.Reason.HYPOGLYCEMIA)
+
+        assertThat(create().prepareBatch(listOf(cancelTarget))).isInstanceOf(MasterActionExecutor.PrepareResult.Preview::class.java)
+    }
+
+    /** The bolus must not be refused for its eating-soon target: the target is left out, and the confirmation says so */
+    @Test
+    fun prepareBatch_theTempTargetOfABolusIsLeftOutWhileASceneRuns() = runTest {
+        whenever(runningModeGuard.rejectionMessage(any())).thenReturn(null)
+        stubPassthroughConstraints()
+        sceneRunning()
+        val actions = listOf(
+            BatchAction.TempTarget(reason = TT.Reason.EATING_SOON.text, lowMgdl = 90.0, highMgdl = 90.0, durationMinutes = 30, startOffsetMinutes = 0),
+            BatchAction.Bolus(insulin = 2.0, carbs = 0, carbsTimeOffsetMinutes = 0, carbsDurationHours = 0, recordOnly = false, notes = "", timestamp = 0L, iCfg = null)
+        )
+
+        val prepared = create().prepareBatch(actions) as MasterActionExecutor.PrepareResult.Preview
+
+        assertThat(prepared.insulin).isEqualTo(2.0)
+        assertThat(prepared.lines.map { it.text }).contains("Temp target not set: scene \"Sport\" is running")
+    }
+
+    @Test
+    fun prepareBatch_anEndedSceneRefusesNothing() = runTest {
+        stubPassthroughConstraints()
+        sceneRunning(lifecycle = SceneLifecycle.EXPIRED)
+
+        assertThat(create().prepareBatch(listOf(targetAction))).isInstanceOf(MasterActionExecutor.PrepareResult.Preview::class.java)
     }
 
     @Test
@@ -1648,10 +1844,7 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
         whenever(commandQueue.bolus(anyOrNull())).thenReturn(pumpEnactResultProvider().success(false))
         val executor = create()
 
-        executor.deliverWizardBolus(
-            insulin = 1.0, carbs = 0, carbTimeMinutes = 0, mgdlGlucose = null,
-            bolusCalculatorResult = null, notes = null, source = Sources.QuickWizard, onError = { }
-        )
+        executor.deliverInsulin(insulin = 1.0, note = null, source = Sources.QuickWizard, onError = { })
 
         // The async delivery failure raises the single URGENT alarm from the executor (not the now-gone dialog).
         verify(notificationManager).post(
@@ -1667,10 +1860,7 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
         whenever(bolusProgressData.isStopPressed).thenReturn(true)
         val executor = create()
 
-        executor.deliverWizardBolus(
-            insulin = 1.0, carbs = 0, carbTimeMinutes = 0, mgdlGlucose = null,
-            bolusCalculatorResult = null, notes = null, source = Sources.QuickWizard, onError = { }
-        )
+        executor.deliverInsulin(insulin = 1.0, note = null, source = Sources.QuickWizard, onError = { })
 
         // A user-initiated cancel is not a failure: no URGENT alarm even though the command result is unsuccessful.
         verify(notificationManager, never()).post(
@@ -1690,10 +1880,7 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
         whenever(commandQueue.bolus(anyOrNull())).thenReturn(pumpEnactResultProvider().success(false).cancelled(true).comment("import"))
         val executor = create()
 
-        executor.deliverWizardBolus(
-            insulin = 1.0, carbs = 0, carbTimeMinutes = 0, mgdlGlucose = null,
-            bolusCalculatorResult = null, notes = null, source = Sources.QuickWizard, onError = { }
-        )
+        executor.deliverInsulin(insulin = 1.0, note = null, source = Sources.QuickWizard, onError = { })
 
         verify(notificationManager, never()).post(
             eq(NotificationId.BOLUS_DELIVERY_FAILED), any<String>(), any<NotificationLevel>(), any<Int>(),
@@ -1719,10 +1906,7 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
         val executor = create()
 
         var failure: MasterActionExecutor.Failure? = null
-        executor.deliverWizardBolus(
-            insulin = 1.0, carbs = 0, carbTimeMinutes = 0, mgdlGlucose = null,
-            bolusCalculatorResult = null, notes = null, source = Sources.QuickWizard, onError = { failure = it }
-        )
+        executor.deliverInsulin(insulin = 1.0, note = null, source = Sources.QuickWizard, onError = { failure = it })
 
         assertThat(failure).isNotNull()
         assertThat(failure!!.cancelled).isTrue()
@@ -1736,10 +1920,7 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
         val executor = create()
 
         var failure: MasterActionExecutor.Failure? = null
-        executor.deliverWizardBolus(
-            insulin = 1.0, carbs = 0, carbTimeMinutes = 0, mgdlGlucose = null,
-            bolusCalculatorResult = null, notes = null, source = Sources.QuickWizard, onError = { failure = it }
-        )
+        executor.deliverInsulin(insulin = 1.0, note = null, source = Sources.QuickWizard, onError = { failure = it })
 
         assertThat(failure).isNotNull()
         assertThat(failure!!.cancelled).isFalse()
@@ -1787,6 +1968,29 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
         assertThat(dbiCaptor.firstValue.bolusType).isEqualTo(BS.Type.PRIMING)
         assertThat(dbiCaptor.firstValue.insulin).isEqualTo(0.5)
         assertThat(succeeded).isTrue()
+    }
+
+    /**
+     * The user primes while the pump is disconnected: the insulin goes into the air. The prime used to be refused
+     * there like a bolus, so the user had to reconnect first, and the loop then sent basal and SMBs into the air (#5469).
+     */
+    @Test
+    fun deliverFillBolus_whilePumpDisconnected_isDeliveredAsAPrime() = runTest {
+        whenever(runningModeGuard.rejectionMessage(PumpCommandGate.CommandKind.BOLUS)).thenReturn("pump disconnected")
+        whenever(runningModeGuard.rejectionMessage(PumpCommandGate.CommandKind.PRIME)).thenReturn(null)
+        whenever(commandQueue.bolus(anyOrNull())).thenReturn(pumpEnactResultProvider().success(true))
+        var failure: MasterActionExecutor.Failure? = null
+        var succeeded = false
+
+        create().deliverFillBolus(0.5, null, Sources.FillDialog, onError = { failure = it }, onSuccess = { succeeded = true })
+
+        assertThat(failure).isNull()
+        assertThat(succeeded).isTrue()
+        verify(runningModeGuard).rejectionMessage(PumpCommandGate.CommandKind.PRIME)
+        verify(runningModeGuard, never()).rejectionMessage(PumpCommandGate.CommandKind.BOLUS)
+        val dbiCaptor = argumentCaptor<DetailedBolusInfo>()
+        verify(commandQueue).bolus(dbiCaptor.capture())
+        assertThat(dbiCaptor.firstValue.bolusType).isEqualTo(BS.Type.PRIMING)
     }
 
     /**
@@ -1885,6 +2089,38 @@ class MasterActionExecutorImplTest : TestBaseWithProfile() {
         executor.confirm(prepared.bolusId, Sources.NSClient, { })
 
         verify(masterRecordWriter).addCalibration(eq(BatchAction.Calibration(120.0)), eq(Sources.NSClient), any())
+    }
+
+    // ----- Food: the master is the only writer, a client sends its change here -----
+
+    private val foodSave = BatchAction.FoodSave(
+        food = BatchAction.Remove.Ref(nsId = "f1"), name = "Apple", category = null, subCategory = null, portion = 100.0, unit = "g",
+        carbs = 14, fat = null, protein = null, energy = null
+    )
+
+    @Test
+    fun prepareBatch_foodSave_confirmStoresItOnTheMaster() = runTest {
+        stubPassthroughConstraints()
+        val line = ConfirmationLine(ConfirmationRole.PRIMARY, "Food: Apple")
+        whenever(masterRecordWriter.planFoodSaves(listOf(foodSave))).thenReturn(MasterRecordWriter.FoodSavePlan(listOf(line), refusal = null))
+        val executor = create()
+
+        val prepared = executor.prepareBatch(listOf(foodSave)) as MasterActionExecutor.PrepareResult.Preview
+        verify(masterRecordWriter, never()).saveFoods(any(), any(), any())
+        val result = executor.confirm(prepared.bolusId, Sources.NSClient, { })
+
+        assertThat(prepared.lines).containsExactly(line)
+        assertThat(result).isEqualTo(MasterActionExecutor.ConfirmResult.Delivered)
+        verify(masterRecordWriter).saveFoods(eq(listOf(foodSave)), eq(Sources.NSClient), any())
+        verify(commandQueue, never()).bolus(anyOrNull())
+    }
+
+    @Test
+    fun prepareBatch_foodSave_ofAFoodTheMasterDoesNotHave_isRefusedWithTheReason() = runTest {
+        stubPassthroughConstraints()
+        whenever(masterRecordWriter.planFoodSaves(any())).thenReturn(MasterRecordWriter.FoodSavePlan(emptyList(), refusal = "not here"))
+
+        assertThat(create().prepareBatch(listOf(foodSave))).isEqualTo(MasterActionExecutor.PrepareResult.Error("not here"))
     }
 
     // ---- #5381: no SMB between the calculation of a bolus and its confirmation ----

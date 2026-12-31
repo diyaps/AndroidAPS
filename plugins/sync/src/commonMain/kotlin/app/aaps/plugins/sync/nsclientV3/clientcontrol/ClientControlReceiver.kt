@@ -24,8 +24,10 @@ import app.aaps.core.interfaces.queue.CommandQueue
 import app.aaps.core.interfaces.resources.TextResolver
 import app.aaps.core.interfaces.rx.weardata.EventData
 import app.aaps.core.interfaces.scenes.SceneAutomationApi
+import app.aaps.core.interfaces.scenes.SceneChange
 import app.aaps.core.interfaces.scenes.SceneAutomationResult
 import app.aaps.core.interfaces.utils.DateUtil
+import app.aaps.core.keys.BooleanKey
 import app.aaps.core.keys.LongComposedKey
 import app.aaps.core.keys.interfaces.BooleanNonPreferenceKey
 import app.aaps.core.keys.interfaces.ClientRole
@@ -76,8 +78,8 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
  * Master-side receiver for inbound client-control envelopes.
  *
  * One entry point feeds the verify-and-ack pipeline: [onSettingsDocChanged], called from the WS
- * create/update listener with the doc already in hand. There is no polling path: client control is
- * on only in hardened mode, and hardened mode keeps the WebSocket on.
+ * create/update listener with the doc already in hand. There is no polling path: while client control
+ * is on, the master keeps the WebSocket on (`NSClientV3Plugin.websocketNeeded`).
  *
  * Replay protection sits between parse and dispatch, in this order:
  * 1. HMAC signature against the stored secret for the envelope's clientId
@@ -124,8 +126,8 @@ class ClientControlReceiver(
     private val commandQueue: CommandQueue,
     private val rh: TextResolver,
     private val aapsLogger: AAPSLogger,
-    // Plain CoroutineScope, not @ApplicationScope: that qualifier is javax and cannot appear in
-    // commonMain. AppCoroutineBindings.unqualifiedAppScope provides the same scope unqualified.
+    // Plain CoroutineScope, the same object as @ApplicationScope:
+    // AppCoroutineBindings.unqualifiedAppScope provides the same scope unqualified.
     private val appScope: CoroutineScope,
     private val clientTokens: ClientTokens,
     private val masterSigningKey: MasterSigningKey,
@@ -268,8 +270,11 @@ class ClientControlReceiver(
         // master that doesn't have this client paired) the WS echo makes one instance delete a
         // command another instance legitimately owns. Replay is already prevented by the per-client
         // counter; stray/garbage docs simply linger until NS auto-prunes them.
+        // Every refusal below also goes to the NSClient log on screen, so a user can see why a client gets no answer
+        // without sending the log file (#5674).
         val envelopeObj = doc.optJsonObjectCompat("envelope") ?: run {
             aapsLogger.error(LTag.NSCLIENT, "ClientControl: $identifier has no envelope field, ignoring")
+            nsClientRepository.addLog("◄ CLIENTCTL", "$identifier refused: no envelope")
             return
         }
         // Decoded straight from the tree - the text round trip only existed because org.json and
@@ -277,6 +282,7 @@ class ClientControlReceiver(
         val envelope = runCatching { json.decodeFromJsonElement(SignedEnvelope.serializer(), envelopeObj) }.getOrNull()
         if (envelope == null) {
             aapsLogger.error(LTag.NSCLIENT, "ClientControl: $identifier malformed envelope, ignoring")
+            nsClientRepository.addLog("◄ CLIENTCTL", "$identifier refused: malformed envelope")
             return
         }
         // Resolve the authorized client by the envelope's clientId — never trust the
@@ -287,14 +293,21 @@ class ClientControlReceiver(
         val raw = authorizedRepository.findRaw(envelope.clientId)
         val entry = authorizedRepository.current(now).firstOrNull { it.clientId == envelope.clientId }
         if (entry == null) {
-            if (raw != null && raw.state == ClientState.Pending && raw.pairExpiresAt <= now)
+            if (raw != null && raw.state == ClientState.Pending && raw.pairExpiresAt <= now) {
                 aapsLogger.error(LTag.NSCLIENT, "ClientControl: $identifier pairing window expired for clientId=${envelope.clientId}, ignoring")
-            else
+                nsClientRepository.addLog("◄ CLIENTCTL", "${envelope.type} from ${raw.name} refused: the pairing time has ended")
+            } else {
                 aapsLogger.error(LTag.NSCLIENT, "ClientControl: $identifier unknown clientId=${envelope.clientId}, ignoring")
+                nsClientRepository.addLog("◄ CLIENTCTL", "${envelope.type} refused: unknown client ${envelope.clientId}")
+            }
             // See the no-delete rationale above: never tombstone a slot we don't own.
             return
         }
-        val lookup = authorizedRepository.secretLookup(entry.clientId) ?: return
+        val lookup = authorizedRepository.secretLookup(entry.clientId) ?: run {
+            // The repository logged why.
+            nsClientRepository.addLog("◄ CLIENTCTL", "${envelope.type} from ${entry.name} refused: its secret cannot be read on this phone")
+            return
+        }
         // After a key exchange the client signs with the new secret as soon as it has the master's answer, and with the
         // old one before that, so both pass. The first message with the new one makes it the only one (below).
         val pendingSecret = lookup.pendingSecretBytes
@@ -304,6 +317,7 @@ class ClientControlReceiver(
 
             else                                                                                   -> {
                 aapsLogger.error(LTag.NSCLIENT, "ClientControl: $identifier signature invalid")
+                nsClientRepository.addLog("◄ CLIENTCTL", "${envelope.type} from ${entry.name} refused: wrong signature")
                 return
             }
         }
@@ -312,10 +326,12 @@ class ClientControlReceiver(
                 LTag.NSCLIENT,
                 "ClientControl: $identifier replay (counter=${envelope.counter} <= seen=${lookup.counterReceived}); leaving doc for diagnostics"
             )
+            nsClientRepository.addLog("◄ CLIENTCTL", "${envelope.type} from ${entry.name} refused: counter ${envelope.counter} is not newer than ${lookup.counterReceived}")
             return
         }
         if (!ClientControlCrypto.timestampWithinSkew(envelope.timestamp, now)) {
             aapsLogger.error(LTag.NSCLIENT, "ClientControl: $identifier timestamp outside skew window")
+            nsClientRepository.addLog("◄ CLIENTCTL", "${envelope.type} from ${entry.name} refused: the clocks of the two phones differ too much")
             return
         }
         // The name of the Nightscout token this was written with. Nightscout sets it; a client cannot choose it. Kept
@@ -350,13 +366,13 @@ class ClientControlReceiver(
         // typically. Treat it the same as an unknown type: advance the counter so the next
         // envelope can be processed.
         val message = runCatching { json.decodeFromString(ClientControlMessage.serializer(), envelope.payload) }.getOrNull()
-        // Master policy gate: when client control is off (hardened mode off — on the master it is the switch, and
-        // while it is on the WebSocket is kept on too), reject mutating commands cleanly (signed Done/Failed ACK)
+        // Master policy gate: when client control is off (the switch; while it is on, the WebSocket is kept on
+        // too), reject mutating commands cleanly (signed Done/Failed ACK)
         // instead of silently dropping them — a silent drop times the client out → Unconfirmed → a false "master
         // offline" alarm in the toggle-propagation race window. Exempts Hello (pairing must still work while disabled)
         // and Ping (a liveness probe). Placed BEFORE the Hello branch so that branch stays adjacent to (and keeps
         // exhaustive) the when(message) below. Consume the counter like expiry.
-        if (message !is ClientControlMessage.Hello && message !is ClientControlMessage.Ping && !preferences.hardenedMode) {
+        if (message !is ClientControlMessage.Hello && message !is ClientControlMessage.Ping && !preferences.get(BooleanKey.AllowClientControl)) {
             authorizedRepository.bumpLastSeen(entry.clientId, envelope.counter, now)
             nsClientRepository.addLog("◄ CLIENTCTL", "control disabled, rejecting ${envelope.type} from ${entry.name}")
             aapsLogger.warn(LTag.NSCLIENT, "ClientControl: $identifier rejected — client control disabled on master")
@@ -409,6 +425,8 @@ class ClientControlReceiver(
             is ClientControlMessage.ScenePrepare      -> onVerifiedScenePrepare(entry, envelope, message, now)
             is ClientControlMessage.SceneCommit       -> onVerifiedSceneCommit(entry, envelope, message, now)
             is ClientControlMessage.SceneStop         -> onVerifiedSceneStop(entry, envelope, message, now)
+            is ClientControlMessage.SceneChangePrepare -> onVerifiedSceneChangePrepare(entry, envelope, message, now)
+            is ClientControlMessage.SceneChangeCommit -> onVerifiedSceneChangeCommit(entry, envelope, message, now)
             is ClientControlMessage.PreferencesUpdate -> onVerifiedPreferencesUpdate(entry, envelope, message, now)
             is ClientControlMessage.BolusPrepare      -> onVerifiedBolusPrepare(entry, envelope, message, now)
             is ClientControlMessage.BolusCommit       -> onVerifiedBolusCommit(entry, envelope, message, now)
@@ -446,7 +464,9 @@ class ClientControlReceiver(
 
         is ClientControlMessage.ScenePrepare,
         is ClientControlMessage.SceneCommit,
-        is ClientControlMessage.SceneStop         -> ClientRole.Caregiver
+        is ClientControlMessage.SceneStop,
+        is ClientControlMessage.SceneChangePrepare,
+        is ClientControlMessage.SceneChangeCommit -> ClientRole.Caregiver
 
         // Presets and synced settings all travel as this one message, so defining them is what an admin may add.
         is ClientControlMessage.PreferencesUpdate -> ClientRole.Admin
@@ -459,8 +479,6 @@ class ClientControlReceiver(
         when (entry.state) {
             ClientState.Pending -> {
                 authorizedRepository.markActive(entry.clientId, envelope.counter, now)
-                // Keep client control as it is now, also after leaving simple mode later.
-                preferences.storeClientControlSwitchIfUnset()
                 // Pair-complete: drop the wrapped offer doc so the brute-force window closes the moment
                 // the secret is no longer needed for fetching. Without this, the offer would linger up
                 // to pairExpiresAt giving an attacker the full window even though pairing already
@@ -627,6 +645,52 @@ class ClientControlReceiver(
         val result = sceneAutomationApi.commitScene(message.bolusId, { err = it.comment }, owner = entry.clientId)
         val activated = result is MasterActionExecutor.ConfirmResult.Delivered
         nsClientRepository.addLog("◄ CLIENTCTL", "scene.commit id=${message.bolusId} from ${entry.name}: ${if (activated) "activated" else "no-pending"}")
+        return when {
+            result is MasterActionExecutor.ConfirmResult.NoPending -> AckOutcome(AckStatus.Failed, FailureReason.NoPendingBolus.name)
+            err != null                                           -> AckOutcome(AckStatus.Failed, FailureReason.ExecutionFailed.name, err)
+            else                                                  -> AckOutcome(AckStatus.Ok, null)
+        }
+    }
+
+    /**
+     * Client asked to PREPARE a change of the running scene: the master checks it against ITS running scene, AUTHORS
+     * the confirmation lines, parks it for this client, and returns the preview in the SIGNED payload, as for a scene
+     * start. Nothing changes yet (a [ClientControlMessage.SceneChangeCommit] follows).
+     */
+    private suspend fun onVerifiedSceneChangePrepare(entry: AuthorizedClient, envelope: SignedEnvelope, message: ClientControlMessage.SceneChangePrepare, now: Long): AckOutcome {
+        authorizedRepository.bumpLastSeen(entry.clientId, envelope.counter, now)
+        val change = SceneChange(endsAt = message.endsAt, profilePercentage = message.profilePercentage, targetMgdl = message.targetMgdl, smb = message.smb)
+        return when (val result = sceneAutomationApi.prepareSceneChange(change, owner = entry.clientId)) {
+            is MasterActionExecutor.PrepareResult.Error   -> {
+                nsClientRepository.addLog("◄ CLIENTCTL", "scene.change.prepare from ${entry.name}: ${result.message}")
+                AckOutcome(AckStatus.Failed, FailureReason.ExecutionFailed.name, result.message)
+            }
+
+            MasterActionExecutor.PrepareResult.NoAction   -> {
+                nsClientRepository.addLog("◄ CLIENTCTL", "scene.change.prepare from ${entry.name}: no action")
+                AckOutcome(AckStatus.Failed, FailureReason.NoAction.name)
+            }
+
+            is MasterActionExecutor.PrepareResult.Preview -> {
+                val preview = BolusPreview(
+                    bolusId = result.bolusId,
+                    lines = result.lines.map { ConfirmationLineDto(it.role.name, it.text) },
+                    advisorApplies = false,
+                    advisorLines = emptyList()
+                )
+                nsClientRepository.addLog("◄ CLIENTCTL", "scene.change.prepare from ${entry.name}")
+                AckOutcome(AckStatus.Ok, null, json.encodeToString(BolusPreview.serializer(), preview))
+            }
+        }
+    }
+
+    /** Client confirmed a prepared change: applied EXACTLY once, to the scene it was prepared for. */
+    private suspend fun onVerifiedSceneChangeCommit(entry: AuthorizedClient, envelope: SignedEnvelope, message: ClientControlMessage.SceneChangeCommit, now: Long): AckOutcome {
+        authorizedRepository.bumpLastSeen(entry.clientId, envelope.counter, now)
+        var err: String? = null
+        val result = sceneAutomationApi.commitSceneChange(message.bolusId, { err = it.comment }, owner = entry.clientId)
+        val changed = result is MasterActionExecutor.ConfirmResult.Delivered && err == null
+        nsClientRepository.addLog("◄ CLIENTCTL", "scene.change.commit id=${message.bolusId} from ${entry.name}: ${if (changed) "changed" else err ?: "no-pending"}")
         return when {
             result is MasterActionExecutor.ConfirmResult.NoPending -> AckOutcome(AckStatus.Failed, FailureReason.NoPendingBolus.name)
             err != null                                           -> AckOutcome(AckStatus.Failed, FailureReason.ExecutionFailed.name, err)

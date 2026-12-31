@@ -27,7 +27,9 @@ import app.aaps.core.interfaces.sync.NsClient
 import app.aaps.core.interfaces.utils.DateUtil
 import app.aaps.core.objects.extensions.profileNames
 import app.aaps.core.objects.extensions.toScenes
+import app.aaps.core.keys.BooleanKey
 import app.aaps.core.keys.interfaces.ClientRole
+import app.aaps.core.keys.interfaces.Preferences
 import app.aaps.core.ui.CoreUiStrings
 import app.aaps.core.ui.clientcontrol.failText
 import dev.zacsweers.metro.AppScope
@@ -64,7 +66,8 @@ class SceneListViewModel(
     private val config: Config,
     private val sceneActions: SceneActions,
     private val sceneChainTargetResolver: SceneChainResolver,
-    private val nsClient: NsClient
+    private val nsClient: NsClient,
+    private val preferences: Preferences
 ) : ViewModel() {
 
     /** All defined scenes. */
@@ -261,7 +264,7 @@ class SceneListViewModel(
     fun requestDeactivation() {
         val activeState = activeSceneManager.getActiveState() ?: return
         viewModelScope.launch {
-            val revertSummaries = buildRevertSummaries(activeState)
+            val revertSummaries = activeState.revertSummaries(rh, preferences.get(BooleanKey.ApsUseSmb))
             // Same chain detection MainViewModel.requestSceneDeactivation uses. On master we want
             // the runtime-aware check (don't offer chain when loop suspended / pump down /
             // profile cleared); on AAPSClient we use the catalog-only check (local runtime
@@ -349,44 +352,5 @@ class SceneListViewModel(
         }
 
         return conflicts
-    }
-
-    private fun buildRevertSummaries(activeState: ActiveSceneState): List<String> {
-        val summaries = mutableListOf<String>()
-        var hasCarePortal = false
-
-        for (action in activeState.scene.actions) {
-            when (action) {
-                is SceneAction.TempTarget      -> {
-                    summaries.add(rh.gs(CoreUiStrings.scene_revert_tt))
-                }
-
-                is SceneAction.ProfileSwitch   -> {
-                    summaries.add(rh.gs(CoreUiStrings.scene_revert_profile))
-                }
-
-                is SceneAction.SmbToggle       -> {
-                    val wasEnabled = activeState.priorSmb ?: true
-                    summaries.add(
-                        if (wasEnabled) rh.gs(CoreUiStrings.scene_revert_smb_on)
-                        else rh.gs(CoreUiStrings.scene_revert_smb_off)
-                    )
-                }
-
-                is SceneAction.LoopModeChange  -> {
-                    summaries.add(rh.gs(CoreUiStrings.scene_revert_loop_mode))
-                }
-
-                is SceneAction.CarePortalEvent -> {
-                    hasCarePortal = true
-                }
-            }
-        }
-
-        if (hasCarePortal) {
-            summaries.add(rh.gs(CoreUiStrings.scene_careportal_no_revert))
-        }
-
-        return summaries
     }
 }

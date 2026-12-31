@@ -165,6 +165,22 @@ internal class EquilHistoryViewModelTest {
         assertThat(items.map { it.listKey }).containsNoDuplicates()
     }
 
+    /**
+     * As a real pump logged them on 2026-11-08 and 2026-12-27. The stored times hold the log index as milliseconds, so a
+     * time is a few ms over the whole second.
+     */
+    @Test
+    fun bolusUnits_countsNoMoreThanThePumpCanGive() {
+        // The 0.6 U SMB that went out as 95 steps in 24 s.
+        assertThat(EquilHistoryViewModel.bolusUnits(14250, 24.002)).isWithin(1e-6).of(0.59375)
+        // 10 U at 3 U/min: the reservoir went from 73 to 63 U.
+        assertThat(EquilHistoryViewModel.bolusUnits(28800, 200.001)).isWithin(1e-6).of(10.0)
+        // 10 U at 6 U/min: from 63 to 58 U (#5869).
+        assertThat(EquilHistoryViewModel.bolusUnits(57600, 100.001)).isWithin(1e-6).of(5.0)
+        // 10 U at 12 U/min (115200, logged as 49664): from 58 to 56 U.
+        assertThat(EquilHistoryViewModel.bolusUnits(49664, 50.001)).isWithin(1e-6).of(2.5)
+    }
+
     @Test
     fun failureStringRes_mapsResolvedResultToStringRes() {
         assertThat(EquilHistoryViewModel.failureStringRes(ResolvedResult.NOT_FOUNT))

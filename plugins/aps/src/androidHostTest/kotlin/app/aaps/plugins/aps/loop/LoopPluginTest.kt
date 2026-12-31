@@ -6,6 +6,7 @@ import app.aaps.core.data.model.DS
 import app.aaps.core.data.model.RM
 import app.aaps.core.data.plugin.PluginType
 import app.aaps.core.data.pump.defs.PumpDescription
+import app.aaps.core.data.time.SystemTimeZone
 import app.aaps.core.data.time.T
 import app.aaps.core.data.ue.Action
 import app.aaps.core.data.ue.Sources
@@ -27,10 +28,10 @@ import app.aaps.core.interfaces.queue.CommandQueue
 import app.aaps.core.interfaces.queue.SmbPause
 import app.aaps.core.interfaces.receivers.ReceiverStatusStore
 import app.aaps.core.interfaces.utils.HardLimits
+import app.aaps.core.interfaces.utils.MidnightTime
 import app.aaps.core.keys.IntKey
 import app.aaps.core.keys.interfaces.TextRef
 import app.aaps.core.objects.constraints.ConstraintObject
-import app.aaps.core.utils.MidnightUtils
 import app.aaps.plugins.aps.loop.runningMode.RunningModeReconciler
 import app.aaps.shared.tests.TestBaseWithProfile
 import com.google.common.truth.Truth.assertThat
@@ -99,8 +100,8 @@ class LoopPluginTest : TestBaseWithProfile() {
     private fun buildLoopPlugin() = LoopPlugin(
         aapsLogger, rxBus, preferences, config,
         constraintChecker, baseText, profileFunction, commandQueue, activePlugin, processedTbrEbData, receiverStatusStore, fabricPrivacy, dateUtil, uel,
-        // The shared test base still hands out a javax Provider, which other tests rely on;
-        // LoopPlugin takes Metro's now, so it is adapted here rather than flipping the base.
+        // The shared test base hands out a plain `() -> PumpEnactResult`, which other tests rely on;
+        // LoopPlugin takes Metro's Provider, so it is adapted here rather than changing the base.
         persistenceLayer, notificationManager, { pumpEnactResultProvider() },
         pumpStatusProvider, ch, loopNotifier, runningModeReconciler, smbPause, testScope
     )
@@ -825,7 +826,7 @@ class LoopPluginTest : TestBaseWithProfile() {
             whenever(result.smb).thenReturn(0.4)
         }
 
-    private suspend fun prepareDeviceStatus(request: APSResult, tbrSetByPump: PumpEnactResult? = null) {
+    private suspend fun prepareDeviceStatus(request: APSResult, tbrSetByPump: PumpEnactResult? = null, smbSetByPump: PumpEnactResult? = null) {
         whenever(pumpStatusProvider.generatePumpJsonStatus()).thenReturn(JsonObject(emptyMap()))
         // No loop results stored unless a test says otherwise, so isfMgdlForCarbs is the profile ISF
         whenever(persistenceLayer.getLoopSensitivities(any(), any())).thenReturn(emptyList())
@@ -834,6 +835,7 @@ class LoopPluginTest : TestBaseWithProfile() {
             this.request = request
             this.lastAPSRun = dateUtil.now()
             this.tbrSetByPump = tbrSetByPump
+            this.smbSetByPump = smbSetByPump
         }
     }
 
@@ -856,7 +858,7 @@ class LoopPluginTest : TestBaseWithProfile() {
         // …and the two entries this method adds arrived.
         assertThat(suggested.has("timestamp")).isTrue()
         assertThat(suggested.getDouble("isfMgdlForCarbs"))
-            .isWithin(0.001).of(effectiveProfile.getIsfMgdlTimeFromMidnight(MidnightUtils.secondsFromMidnight(now)))
+            .isWithin(0.001).of(effectiveProfile.getIsfMgdlTimeFromMidnight(MidnightTime.secondsFromMidnight(now, SystemTimeZone.current())))
     }
 
     /** Older clients still read the finished value; it is the same average a newer client works out itself. */
@@ -901,6 +903,51 @@ class LoopPluginTest : TestBaseWithProfile() {
         assertThat(requested.getDouble("rate")).isEqualTo(1.5)
         assertThat(requested.getString("temp")).isEqualTo("absolute")
         assertThat(requested.getDouble("smb")).isEqualTo(0.4)
+    }
+
+    /**
+     * A run that gave an SMB and kept the running temp basal. It sent no enacted, so Nightscout showed
+     * the run as not enacted (#5797). No rate and duration go up, also not the ones of the request:
+     * Nightscout shows them as a temp basal started.
+     */
+    @Test
+    fun `an smb only run reports enacted with the smb and no temp basal`() = runTest {
+        val tbrKept = pumpEnactResultProvider().success(true).enacted(false)
+        val smb = pumpEnactResultProvider().success(true).enacted(true).bolusDelivered(0.3)
+        prepareDeviceStatus(apsResultReturning("eventualBG" to 120, "rate" to 2, "duration" to 30), tbrSetByPump = tbrKept, smbSetByPump = smb)
+
+        val enacted = JSONObject(storedDeviceStatus().enacted!!)
+
+        assertThat(enacted.getInt("eventualBG")).isEqualTo(120)
+        assertThat(enacted.has("rate")).isFalse()
+        assertThat(enacted.has("duration")).isFalse()
+        assertThat(enacted.getBoolean("received")).isTrue()
+        assertThat(enacted.getDouble("smb")).isEqualTo(0.3)
+        assertThat(enacted.getJSONObject("requested").getDouble("smb")).isEqualTo(0.4)
+    }
+
+    /** The SMB comes from the SMB result. It was read from the temp basal result, so it was always 0 (#5797). */
+    @Test
+    fun `a temp basal and an smb in one run report both`() = runTest {
+        val tbr = pumpEnactResultProvider().success(true).enacted(true).isPercent(false).absolute(1.25).duration(45)
+        val smb = pumpEnactResultProvider().success(true).enacted(true).bolusDelivered(0.3)
+        prepareDeviceStatus(apsResultReturning("eventualBG" to 120), tbrSetByPump = tbr, smbSetByPump = smb)
+
+        val enacted = JSONObject(storedDeviceStatus().enacted!!)
+
+        assertThat(enacted.getDouble("rate")).isEqualTo(1.25)
+        assertThat(enacted.getInt("duration")).isEqualTo(45)
+        assertThat(enacted.getDouble("smb")).isEqualTo(0.3)
+    }
+
+    /** An SMB the pump did not give, for example one still waiting in the queue, is not enacted. */
+    @Test
+    fun `an smb that was not given reports no enacted`() = runTest {
+        val tbrKept = pumpEnactResultProvider().success(true).enacted(false)
+        val waiting = pumpEnactResultProvider().apply { queued = true }
+        prepareDeviceStatus(apsResultReturning("eventualBG" to 120), tbrSetByPump = tbrKept, smbSetByPump = waiting)
+
+        assertThat(storedDeviceStatus().enacted).isNull()
     }
 
     /**

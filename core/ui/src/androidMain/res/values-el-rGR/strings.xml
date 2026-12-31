@@ -136,7 +136,7 @@
     <string name="insulin_activation_failed_reason" comment="%1$s=localized failure reason, a complete sentence that already ends with its own full stop, so do not add one after the placeholder. Example: The insulin was not switched: The master is offline. Your previous insulin is still in use.">Η ινσουλίνη δεν άλλαξε: %1$s Η προηγούμενη ινσουλίνη σας χρησιμοποιείται ακόμα.</string>
     <string name="insulin_activation_unconfirmed">Η αλλαγή ινσουλίνης δεν επιβεβαιώθηκε. Ελέγξτε ποια ινσουλίνη είναι ενεργή στο προφίλ σας πριν δώσετε δόση.</string>
     <string name="insulin_not_switched_reason" comment="%1$s=why the switch was refused, a sentence the user reads as it is. Example: The insulin was not switched. Your previous insulin is still in use. (empty line) Basal rate is not compatible with the current pump and cannot be activated.">Η ινσουλίνη δεν άλλαξε. Η προηγούμενη ινσουλίνη σας χρησιμοποιείται ακόμα.\n\n%1$s</string>
-    <string name="fill_prime_failed_insulin_not_switched" comment="%1$s=the delivery error message from the failed prime. Shown as one message because the insulin switch was chained to the prime succeeding.">%1$s\n\nΕπίσης, η ινσουλίνη δεν άλλαξε.</string>
+    <string name="fill_prime_failed_insulin_not_switched" comment="%1$s=the delivery error message from the failed prime. Shown as one message because the insulin switch was chained to the prime succeeding.">%1$s\n\nΕπίσης, η ινσουλίνη δεν άλλαξε. Αν η νέα ινσουλίνη είναι ήδη στην αντλία, μη συνδέσετε την αντλία και κάντε ξανά την αλλαγή ινσουλίνης.</string>
     <string name="active"><![CDATA[<Ενεργό>]]></string>
     <string name="date">Ημερομηνία</string>
     <string name="insulin_nickname_label">Ψευδώνυμο ινσουλίνης</string>
@@ -196,6 +196,10 @@
     <string name="notconfigured">Δεν έχει ρυθμιστεί</string>
     <string name="loop_suspended_by_dst">Το κύκλωμα ανεστάλη λόγω αλλαγής θερινής ώρας</string>
     <string name="required">req</string>
+    <string name="carbs_required_amount" comment="Under the COB value in the overview: the carbs the loop asks you to eat. %1$s=the amount with its unit. Example: 45 g required">Απαιτούνται %1$s</string>
+    <string name="carbs_later_amount" comment="In the place of the COB name in the overview: carbs entered for a later time, not counted in COB yet. %1$s=the amount with its unit. Example: 50 g later">%1$s αργότερα</string>
+    <string name="cob_slow_absorption" comment="Under the COB value in the overview: carbs absorb slower than AAPS expects, so COB may be too high. Keep it short.">αργή απορρόφηση</string>
+    <string name="cob_with_future_carbs" comment="COB and the carbs entered for a later time, not counted in COB yet. %1$s=COB with its unit, %2$s=the later carbs with their unit. Example: 16 g (50 g)">%1$s (%2$s)</string>
     <string name="a11y_arrow_triple_down">πολύ ταχεία πτώση</string>
     <string name="a11y_arrow_double_down">ταχεία πτώση</string>
     <string name="a11y_arrow_single_down">πτώση</string>
@@ -226,11 +230,11 @@
     <string name="pump_wizard_profile_gate_pick">Επιλέξτε το προφίλ που θα εφαρμοστεί κατά την ενεργοποίηση.</string>
     <string name="pump_wizard_profile_gate_no_store">Δεν έχει οριστεί προφίλ. Ανοίξτε τη Διαχείριση προφίλ για να δημιουργήσετε ένα και ξεκινήστε ξανά την ενεργοποίηση.</string>
     <string name="reset">Επαναφορά</string>
-    <string name="profileswitch_ismissing">Η αλλαγή προφίλ λείπει. Αλλάξτε το προφίλ ή πατήστε \"Ενεργοποίηση Προφίλ\" στο Τοπικό Προφίλ.</string>
+    <string name="profileswitch_ismissing">Λείπει αλλαγή προφίλ. Κάντε αλλαγή προφίλ ή πατήστε \"Ενεργοποίηση προφίλ\" στο Τοπικό Προφίλ.</string>
     <string name="profile">Προφίλ</string>
     <string name="percentage_label">Ποσοστό</string>
     <string name="timeshift_label">Χρονική μετατόπιση</string>
-    <string name="confirm_remove_multiple_items">Είστε βέβαιοι ότι θέλετε να καταργήσετε %1$d στοιχεία</string>
+    <string name="confirm_remove_multiple_items">Είστε σίγουροι ότι θέλετε να αφαιρέσετε %1$d στοιχεία;</string>
     <string name="remove_not_on_master" comment="Shown on a client when removing records. %1$d = number of records the master does not have. Example: The master does not have 2 of these entries. They are not removed.">Η κύρια συσκευή δεν έχει %1$d από αυτές τις εγγραφές. Αυτές δεν αφαιρούνται.</string>
     <string name="overview_treatment_label">Θεραπεία</string>
     <string name="copytolocalprofile">Δημιουργία νέου προφίλ από αυτό το προφίλ;</string>
@@ -268,7 +272,6 @@
     <string name="isf_short">ISF</string>
     <string name="canceling_tbr_failed">Απέτυχε η Ακύρωση Προσωρινού Ρυθμού</string>
     <string name="canceling_eb_failed">Η ακύρωση της εκτεταμένης δόσης bolus απέτυχε</string>
-    <string name="virtualpump_uploadstatus_title">Φόρτωση κατάστασης αντλίας στο NS ή στο Tidepool</string>
     <string name="iob_label">Ενεργή Ινσουλίνη (IOB)</string>
     <string name="loopstatus_targets">ΣΤΟΧΟΙ:</string>
     <string name="loopstatus_OAPS_result">ΑΠΟΤΕΛΕΣΜΑ OAPS:</string>
@@ -342,9 +345,9 @@
     <string name="careportal_note">Σημείωση</string>
     <string name="careportal_question">Ερώτηση</string>
     <string name="careportal_exercise">Άσκηση</string>
-    <string name="careportal_announcement_message">Ανακοίνωση : %1$s</string>
+    <string name="careportal_announcement_message">Ανακοίνωση: %1$s</string>
     <string name="careportal_note_message">Σημείωση: %1$s</string>
-    <string name="careportal_question_message">Ερώτηση : %1$s</string>
+    <string name="careportal_question_message">Ερώτηση: %1$s</string>
     <string name="careportal_exercise_message">Άσκηση : %1$s</string>
     <string name="careportal_pump_site_change_message" comment="Automation action that records a pump site change. %1$s = the note the user entered, may be empty. Example: Pump Site Change : new reservoir">Αλλαγή σημείου αντλίας : %1$s</string>
     <string name="careportal_pump_site_change">Αλλαγή σημείου αντλίας</string>
@@ -388,6 +391,8 @@
     <string name="scene_conflict_active_profile">Η ενεργή αλλαγή προφίλ θα αντικατασταθεί</string>
     <string name="scene_conflict_active_running_mode">Ο ενεργός τρόπος λειτουργίας θα αντικατασταθεί</string>
     <string name="scene_conflict_active_scene">Το ενεργό σενάριο \"%1$s\" θα τερματιστεί πρώτα</string>
+    <string name="scene_running_refuses_change" comment="%1$s=name of the running scene. A temp target or profile change was asked for while a scene runs. Example: Scene &quot;Sport&quot; is running. Change it in the scene or end the scene first.">Το σενάριο \"%1$s\" εκτελείται. Κάντε την αλλαγή μέσα στο σενάριο ή τερματίστε πρώτα το σενάριο.</string>
+    <string name="scene_running_temp_target_not_set" comment="%1$s=name of the running scene. Confirmation line: the temp target of this action is left out, the rest is done. Example: Temp target not set: scene &quot;Sport&quot; is running">Ο προσωρινός στόχος δεν ορίστηκε: εκτελείται το σενάριο \"%1$s\"</string>
     <string name="scene_action_tt">Προσωρινός στόχος: %1$s</string>
     <string name="scene_action_profile" comment="%1$s=profile name, %2$d=percentage. Example: Profile: Default 150%">Προφίλ: %1$s %2$d%%</string>
     <string name="scene_action_profile_pct_only" comment="%1$d=percentage, used when no specific named profile. Example: Profile: 150%">Προφίλ: %1$d%%</string>
@@ -399,9 +404,6 @@
     <string name="scene_management_desc">Δημιουργία, επεξεργασία και διαχείριση σεναρίων</string>
     <string name="scene_start_from_template">Έναρξη από πρότυπο</string>
     <string name="scene_editor_target">Στόχος</string>
-    <string name="scene_editor_tt_preset">Προεπιλογή προσ. στόχου</string>
-    <string name="scene_editor_no_tt_presets">Δεν έχουν οριστεί προεπιλογές προσωρινού στόχου</string>
-    <string name="scene_editor_select_tt_preset">Επιλέξτε προεπιλογή</string>
     <string name="scene_editor_percentage">Ποσοστό</string>
     <string name="scene_editor_profile">Προφίλ</string>
     <string name="scene_editor_keep_current_profile">-- Διατήρηση τρέχοντος --</string>
@@ -417,6 +419,17 @@
     <string name="scene_duration_indefinite">Χωρίς όριο (χειροκίνητος τερματισμός)</string>
     <string name="scene_some_actions_failed">Ορισμένες ενέργειες απέτυχαν</string>
     <string name="scene_no_active">Κανένα ενεργό σενάριο</string>
+    <string name="scene_change_ends" comment="Label of the new end time of a running scene, in a confirmation line Ends: 15:30">Λήγει</string>
+    <string name="scene_change_no_end">Αυτό το σενάριο δεν έχει λήξη, οπότε η λήξη του δεν μπορεί να μετακινηθεί.</string>
+    <string name="scene_change_end_not_later">Η νέα λήξη πρέπει να είναι μετά την τωρινή ώρα.</string>
+    <string name="scene_ongoing" comment="Name of a scene made directly in the scenes sheet from a few values (profile %, target, SMB, end). It is not saved in the list of scenes and always has an end.">Σε εξέλιξη</string>
+    <string name="scene_ongoing_needs_end">Ένα σενάριο σε εξέλιξη χρειάζεται λήξη.</string>
+    <string name="scene_ongoing_other_started">Ξεκίνησε πρώτα ένα άλλο σενάριο, οπότε δεν άλλαξε τίποτα.</string>
+    <string name="scene_ongoing_summary">Αλλάξτε για λίγο το ποσοστό προφίλ, τον στόχο ή το SMB</string>
+    <string name="scene_apply" comment="Button on the running scene card that applies the changed values">Εφαρμογή</string>
+    <string name="scene_start" comment="Button that starts the ongoing scene with the values set on its card">Έναρξη</string>
+    <string name="scene_until_ended" comment="Shown as the end time of a running scene that has no end">Μέχρι να το τερματίσετε</string>
+    <string name="scene_target_none" comment="Shown as the target of a scene that sets no temporary target">Κανένας</string>
     <string name="scene_some_reverts_failed">Ορισμένες αναιρέσεις απέτυχαν</string>
     <string name="scene_no_profile_store">Δεν υπάρχει διαθέσιμη αποθήκη προφίλ</string>
     <string name="scene_no_actions">Το σενάριο δεν έχει ενέργειες</string>
@@ -425,9 +438,7 @@
     <string name="scene_lock_banner_control_disabled">Η κύρια συσκευή έχει απενεργοποιήσει τον απομακρυσμένο έλεγχο. Ο έλεγχος των σεναρίων θα λειτουργήσει ξανά όταν ενεργοποιηθεί ξανά στην κύρια συσκευή.</string>
     <string name="master_offline_banner">Η κύρια συσκευή δεν είναι προσβάσιμη. Η επεξεργασία είναι απενεργοποιημένη μέχρι να αποκατασταθεί η σύνδεση.</string>
     <string name="master_control_disabled_banner">Η κύρια συσκευή απενεργοποίησε τον απομακρυσμένο έλεγχο. Η επεξεργασία είναι απενεργοποιημένη μέχρι να ενεργοποιηθεί ξανά στην κύρια συσκευή.</string>
-    <string name="hardened_mode_on">Ενισχυμένη λειτουργία ενεργή</string>
-    <string name="hardened_mode_title">Ενισχυμένη λειτουργία</string>
-    <string name="hardened_mode_info_open">Σχετικά με την ενισχυμένη λειτουργία</string>
+    <string name="simple_mode_banner" comment="Banner at the top of a settings screen. %1$s = name of the settings section that holds the Simple mode switch. Example: Simple mode is on, so some settings are hidden. You can turn it off in General.">Η απλή λειτουργία είναι ενεργή, γι\' αυτό κάποιες ρυθμίσεις δεν εμφανίζονται. Μπορείτε να την απενεργοποιήσετε στην ενότητα %1$s.</string>
     <string name="client_role_read_only" comment="Short label of a client role on a segmented button: the phone may only show data">Μόνο ανάγνωση</string>
     <string name="client_role_meal_assistant" comment="Short label of a client role on a segmented button: may give boluses and enter carbs">Γεύματα</string>
     <string name="client_role_caregiver" comment="Short label of a client role on a segmented button: may use everything but not change settings">Φροντιστής</string>
@@ -437,7 +448,6 @@
     <string name="client_roles_info_open">Σχετικά με τους ρόλους</string>
     <string name="client_roles_info">Κάθε συζευγμένο τηλέφωνο έχει έναν ρόλο. Το κύριο τηλέφωνο τον ελέγχει σε κάθε εντολή και το τηλέφωνο δείχνει μόνο ό,τι επιτρέπει ο ρόλος του. Ένας νέος ρόλος ισχύει αμέσως, χωρίς νέα σύζευξη.\n\nΜόνο ανάγνωση: το τηλέφωνο μένει συζευγμένο, αλλά μόνο δείχνει δεδομένα.\n\nΓεύματα: bolus, οδηγός bolus, QuickWizard και υδατάνθρακες. Μπορεί επίσης να σταματήσει ένα bolus που εκτελείται. Οι υδατάνθρακες που εισάγονται εδώ μπορεί να κάνουν το κύκλωμα να δώσει περισσότερη ινσουλίνη.\n\nΦροντιστής: όλα όσα κάνει ένας χρήστης στο AAPS, όπως προσωρινοί στόχοι, αλλαγές προφίλ και ινσουλίνης, τρόπος λειτουργίας κυκλώματος, προσωρινός βασικός ρυθμός, εκτεταμένο bolus, σενάρια, συμβάντα careportal, βαθμονομήσεις και διαγραφή εγγραφών. Δεν μπορεί να αλλάξει ρυθμίσεις ή προεπιλογές.\n\nΔιαχειριστής: τα πάντα, μαζί με ρυθμίσεις και προεπιλογές (QuickWizard, προεπιλογές προσωρινού στόχου, σενάρια, προφίλ, αυτοματισμός, ινσουλίνη).</string>
     <string name="client_read_only_banner">Αυτό το τηλέφωνο είναι σε λειτουργία μόνο ανάγνωσης στο κύριο τηλέφωνο.</string>
-    <string name="hardened_mode_info">Το κύριο τηλέφωνο δέχεται αλλαγές μόνο από συζευγμένους πελάτες. Δεν δέχεται θεραπείες, προσωρινούς στόχους, αλλαγές προφίλ, αλλαγές τρόπου λειτουργίας ή διαγραφές που γίνονται απευθείας στο Nightscout, για παράδειγμα στον ιστότοπο ή σε άλλες εφαρμογές. Οι ρυθμίσεις για την αποδοχή δεδομένων από το Nightscout είναι κρυμμένες όσο η ενισχυμένη λειτουργία είναι ενεργή. Οι εντολές SMS δεν επηρεάζονται.\n\nΤο κύριο τηλέφωνο συνεχίζει να ανεβάζει όλα τα δεδομένα στο Nightscout, μαζί και την BG. Αν παίρνει την BG από το Nightscout, συνεχίζει να την παίρνει από εκεί.\n\nΓια να φορτώσετε το ιστορικό σε ένα νέο κύριο τηλέφωνο, χρησιμοποιήστε τον Πλήρη συγχρονισμό στο NSClient. Ο Πλήρης συγχρονισμός παίρνει όλα όσα υπάρχουν στο Nightscout, μαζί και τα προφίλ.\n\nΟ απομακρυσμένος έλεγχος από πελάτες χρειάζεται λειτουργική σύνδεση WebSocket με το Nightscout, στο κύριο τηλέφωνο και στους συζευγμένους πελάτες. Η απλή λειτουργία ενεργοποιεί πάντα την ενισχυμένη λειτουργία. Για να την απενεργοποιήσετε, βγείτε από την απλή λειτουργία και απενεργοποιήστε τον έλεγχο από πελάτες στο κύριο τηλέφωνο.</string>
     <string name="scene_lock_reason_master_offline">Η κύρια συσκευή αποσυνδέθηκε</string>
     <string name="scene_lock_reason_control_disabled">Ο απομακρυσμένος έλεγχος είναι απενεργοποιημένος</string>
     <string name="scene_lock_reason_scene_active">Σταματήστε πρώτα το ενεργό σενάριο</string>
@@ -446,6 +456,7 @@
     <string name="clientcontrol_action_cancel_temp_target">Ακύρωση προσωρινού στόχου</string>
     <string name="clientcontrol_action_activate_scene">Ενεργοποίηση σεναρίου %1$s</string>
     <string name="clientcontrol_action_deactivate_scene">Λήξη σεναρίου</string>
+    <string name="clientcontrol_action_change_scene" comment="%1$s=name of the running scene. Shown while the change is sent to the main phone. Example: Change scene Sport">Αλλαγή σεναρίου %1$s</string>
     <string name="clientcontrol_action_update_settings">Ενημέρωση ρυθμίσεων</string>
     <string name="clientcontrol_action_deliver_bolus">Χορήγηση bolus</string>
     <string name="clientcontrol_action_eat_reminder">Αλλαγή υπενθύμισης φαγητού</string>
@@ -591,6 +602,7 @@
     <string name="absolute">Απόλυτο</string>
     <string name="waitingforpumpresult">Περιμένετε για αποτέλεσμα</string>
     <string name="smb_shortname">SMB</string>
+    <string name="smb_not_allowed_now" comment="Read by a screen reader at the BG circle: SMB is on, but the last loop run did not allow it, for example for a high temp target or a low predicted glucose">Το SMB δεν επιτρέπεται τώρα</string>
     <!--    CarbsReq-->
     <string name="carbsreq">%1$d g επιπλέον υδατάνθρακες απαιτούνται μέσα σε %2$d λεπτά</string>
     <string name="basalrate">Βασικός Ρυθμός</string>
@@ -661,7 +673,7 @@
     <string name="uel_ns_queue_cleared">ΕΚΚΑΘΑΡΙΣΗ ΟΥΡΑΣ NS</string>
     <string name="uel_ns_settings_copied">ΑΝΤΙΓΡΑΦΗ ΡΥΘΜΙΣΕΩΝ NS</string>
     <string name="uel_error_dialog_ok">ΠΑΡΑΘΥΡΟ ΣΦΑΛΜΑΤΟΣ ΟΚ</string>
-    <string name="uel_error_dialog_mute">ΠΑΡΑΘΥΡΟ ΣΦΑΛΜΑΤΟΣ ΣΙΓΑΣΗ </string>
+    <string name="uel_error_dialog_mute">ΠΑΡΑΘΥΡΟ ΣΦΑΛΜΑΤΟΣ ΣΙΓΑΣΗ</string>
     <string name="uel_error_dialog_mute_5min">ΠΑΡΑΘΥΡΟ ΣΦΑΛΜΑΤΟΣ ΣΙΓΑΣΗ 5ΛΕΠΤΑ</string>
     <string name="uel_objective_started">ΕΝΑΡΞΗ ΣΤΟΧΟΥ</string>
     <string name="uel_objective_unstarted">Ο ΣΤΟΧΟΣ ΔΕΝ ΕΧΕΙ ΞΕΚΙΝΗΣΕΙ</string>
@@ -703,6 +715,7 @@
     <string name="uel_running_mode_updarted">ΤΡΟΠΟΣ ΛΕΙΤΟΥΡΓΙΑΣ ΕΝΗΜΕΡΩΘΗΚΕ</string>
     <string name="uel_scene_activated">ΣΕΝΑΡΙΟ ΕΝΕΡΓΟΠΟΙΗΘΗΚΕ</string>
     <string name="uel_scene_deactivated">ΣΕΝΑΡΙΟ ΑΠΕΝΕΡΓΟΠΟΙΗΘΗΚΕ</string>
+    <string name="uel_scene_changed">ΣΕΝΑΡΙΟ ΑΛΛΑΞΕ</string>
     <string name="uel_remote_config_changed">ΑΛΛΑΓΗ ΑΠΟΜΑΚΡΥΣΜΕΝΩΝ ΡΥΘΜΙΣΕΩΝ</string>
     <!-- HardLimits -->
     <string name="temp_target_low_target">Κάτω τιμή προσωρινού στόχου</string>
@@ -718,6 +731,7 @@
     <string name="no_profile_selected">Δεν επιλέχθηκε προφίλ</string>
     <string name="missing_profile_name">Λείπει το όνομα προφίλ</string>
     <string name="profile_clone_name" comment="Name of a cloned profile. %1$s=name of the original profile. Example: Normal copy">%1$s αντίγραφο</string>
+    <string name="profile_clone_name_numbered" comment="Name of a cloned profile when the name without a number is already used. %1$s=name of the original profile, %2$d=number, 2 or more. Example: Normal copy 2">%1$s αντίγραφο %2$d</string>
     <string name="profile_not_saved_activate">Το προφίλ δεν αποθηκεύτηκε. Αποθηκεύστε το προφίλ πριν την ενεργοποίηση.</string>
     <string name="profile_basal_not_compatible_with_pump">Ο βασικός ρυθμός δεν είναι συμβατός με την τρέχουσα αντλία και δεν μπορεί να ενεργοποιηθεί. Μειώστε το ποσοστό ή προσαρμόστε τον βασικό ρυθμό.</string>
     <string name="profile_basal_below_pump_minimum">Ο βασικός ρυθμός είναι κάτω από το ελάχιστο της τρέχουσας αντλίας και δεν μπορεί να ενεργοποιηθεί. Αυξήστε το ποσοστό ή προσαρμόστε τον βασικό ρυθμό.</string>
@@ -726,7 +740,7 @@
     <string name="error_in_isf_values">Σφάλμα στις τιμές ISF</string>
     <string name="error_in_basal_values">Σφάλμα στις τιμές βασικού ρυθμού</string>
     <string name="error_in_target_values">Σφάλμα στις τιμές στόχου</string>
-    <string name="profile_name_contains_dot">Μερικά από τα ονόματα προφίλ περιέχουν τελείες.\nΑυτό δε υποστηρίζεται από NS.\nΤα προφίλ δε θα φορτωθούν στο NS.</string>
+    <string name="profile_name_contains_dot">Μερικά ονόματα προφίλ περιέχουν τελείες.\nΑυτό δεν υποστηρίζεται από το NS.\nΤα προφίλ δεν θα ανέβουν στο NS.</string>
     <string name="invalid_profile_not_accepted">Μη έγκυρο προφίλ %1$s δεν είναι αποδεκτό από το NS</string>
     <string name="errors">Σφάλματα</string>
     <!-- Command Queue + readStatus reasons -->
@@ -789,6 +803,7 @@
     <string name="wizard_set_alarm">Ορισμός συναγερμού</string>
     <string name="eat_reminder_title">Ώρα για φαγητό</string>
     <string name="eat_reminder_countdown" comment="Time left until it is time to eat, as minutes:seconds. %1$d=minutes, %2$02d=seconds with two digits. Example: 12:05">%1$d:%2$02d</string>
+    <string name="eat_reminder_rings_at" comment="The running eat reminder in the notification stream. %1$s=time of day. Example: Rings at 19:25">Χτυπά στις %1$s</string>
     <string name="eat_reminder_total_wait" comment="The whole wait of the eat reminder, from the start until it rings. Each +5 min makes it longer. %1$s=length with unit. Example: Total wait: 25 min">Συνολική αναμονή: %1$s</string>
     <string name="eat_reminder_rung">Ο χρόνος τελείωσε</string>
     <string name="eat_reminder_extend" comment="Button that moves the eat reminder later. %1$d=minutes. Example: +5 min">+%1$d λεπ.</string>
@@ -890,8 +905,10 @@
     <!-- <unattended_export result messages> -->
     <string name="export_result_message_exported">Έγινε εξαγωγή ρυθμίσεων</string>
     <string name="export_result_message_failed">ΑΠΟΤΥΧΙΑ εξαγωγής ρυθμίσεων!</string>
+    <string name="export_result_message_cloud_failed">Οι ρυθμίσεις εξήχθησαν τοπικά, αλλά η εξαγωγή στο cloud ΑΠΕΤΥΧΕ!</string>
+    <string name="export_result_message_local_failed">Οι ρυθμίσεις εξήχθησαν στο cloud, αλλά η τοπική εξαγωγή ΑΠΕΤΥΧΕ!</string>
     <string name="export_result_message_about_to_expire">Έγινε εξαγωγή ρυθμίσεων: ο κωδικός λήγει σύντομα. Κάντε χειροκίνητη εξαγωγή και εισάγετε (ξανά) τον κωδικό.</string>
-    <string name="export_result_message_expired">Η εξαγωγή ρυθμίσεων ακυρώθηκε: ο κωδικός έληξε. Κάντε χειροκίνητη εξαγωγή και εισάγετε (ξανά) τον κωδικό!</string>
+    <string name="export_result_message_expired">Η εξαγωγή ρυθμίσεων ακυρώθηκε: ο κωδικός έληξε. Κάντε εξαγωγή χειροκίνητα και εισάγετε ξανά τον κωδικό!</string>
     <string name="export_result_message_disabled">Προειδοποίηση (αυτοματισμός): Η εξαγωγή ρυθμίσεων είναι απενεργοποιημένη!</string>
     <!-- Cloud export -->
     <string name="export_cloud_success">Η εξαγωγή στο cloud έγινε με επιτυχία</string>
@@ -998,7 +1015,7 @@
     <string name="cannula">Καθετήρας</string>
     <string name="patch_pump">Αυτοκόλλητη αντλία</string>
     <!-- Site Rotation -->
-    <string name="select_location">Πατήστε παρακάτω για να επιλέξετε σημείο</string>
+    <string name="select_location">Πατήστε παρακάτω για να επιλέξετε το σημείο</string>
     <!-- About -->
     <string name="cta_dont_kill_my_app_info">Μην σκοτώσεις την εφαρμογή μου;</string>
     <string name="fabric_upload_disabled">Η μεταφόρτωση των αρχείων καταγραφής σφαλμάτων απενεργοποιήθηκε!</string>
@@ -1047,6 +1064,7 @@
     <string name="unsaved_changes">Μη αποθηκευμένες αλλαγές</string>
     <string name="unsaved_changes_message">Έχετε αλλαγές που δεν αποθηκεύτηκαν. Τι θέλετε να κάνετε;</string>
     <string name="discard">Απόρριψη</string>
+    <string name="discard_device" comment="Button that throws away a used patch or pod. Not the same as discarding unsaved changes in a dialog.">Απόρριψη</string>
     <string name="ic_dynamic_label_warning">Ο αλγόριθμός σας μπορεί να υπολογίζει δυναμικά το IC. Οι παρακάτω τιμές μπορούν να χρησιμοποιηθούν μόνο ως εφεδρικές, αν λείπουν δεδομένα, ή μόνο ως τιμή αναφοράς</string>
     <string name="isf_dynamic_label_warning">Ο αλγόριθμός σας μπορεί να υπολογίζει δυναμικά το ISF. Οι παρακάτω τιμές μπορούν να χρησιμοποιηθούν μόνο ως εφεδρικές, αν λείπουν δεδομένα, ή μόνο ως τιμή αναφοράς</string>
     <string name="add_time_block">Προσθήκη χρονικού διαστήματος</string>
@@ -1064,9 +1082,10 @@
     <string name="wiki_search_offline">Η αναζήτηση στην τεκμηρίωση χρειάζεται σύνδεση στο διαδίκτυο</string>
     <string name="no_search_results">Δεν βρέθηκαν αποτελέσματα</string>
     <string name="search_plugin_disabled">Το πρόσθετο %1$s είναι απενεργοποιημένο</string>
+    <string name="search_recent">Πρόσφατες αναζητήσεις</string>
+    <string name="search_history_remove">Αφαίρεση από τις πρόσφατες αναζητήσεις</string>
     <!--    Food Management -->
     <string name="food_management">Τρόφιμα</string>
-    <string name="food_deleted">Το τρόφιμο διαγράφηκε</string>
     <string name="edit_food">Επεξεργασία τροφίμου</string>
     <string name="add_food">Προσθήκη τροφίμου</string>
     <string name="name">Όνομα</string>
@@ -1074,13 +1093,13 @@
     <string name="subcategory">Υποκατηγορία</string>
     <string name="portion">Μερίδα</string>
     <string name="unit_label">Μονάδα</string>
-    <string name="undo">Αναίρεση</string>
     <string name="no_data">Δεν υπάρχουν δεδομένα</string>
     <string name="manage_food_desc">Διαχείριση εγγραφών της βάσης τροφίμων</string>
     <string name="label_carbs_g">Υδατάνθρακες (g)</string>
     <string name="label_fat_g">Λιπαρά (g)</string>
     <string name="label_protein_g">Πρωτεΐνη (g)</string>
     <string name="label_energy_kj">Ενέργεια (kJ)</string>
+    <string name="food_not_on_master" comment="%1$s=name of the food. Example: Apple">Η κύρια συσκευή δεν έχει το τρόφιμο %1$s.</string>
     <!--    Log Settings-->
     <string name="nav_logsettings">Ρυθμίσεις καταγραφής</string>
     <string name="resettodefaults">Επαναφορά προεπιλογών</string>
@@ -1110,6 +1129,7 @@
     <string name="import_apply_message" comment="%1$d=how many settings change. Example: Settings to change: 34.">Ρυθμίσεις προς αλλαγή: %1$d. Τα πρόσθετα που άλλαξαν θα επανεκκινηθούν.</string>
     <string name="import_apply_message_pump_kept" comment="%1$d=how many settings change, %2$d=how many pump settings are left untouched. Example: Settings to change: 34. Pump settings kept: 6.">Ρυθμίσεις προς αλλαγή: %1$d. Ρυθμίσεις αντλίας που διατηρούνται: %2$d, ώστε η αντλία σας να συνεχίσει να λειτουργεί.</string>
     <string name="import_pump_fell_back" comment="%1$s=name of the pump driver now active, e.g. Virtual pump. Shown when an import left no pump selected.">Οι ρυθμίσεις που εισήχθησαν επέλεξαν αντλία που δεν υπάρχει σε αυτό το τηλέφωνο. Το %1$s είναι τώρα ενεργό — ελέγξτε τις ρυθμίσεις της αντλίας σας.</string>
+    <string name="import_insulin_added" comment="%1$s=insulin name(s) from the old backup, e.g. Free-Peak Oref 38m 6h U100. Shown after importing a backup from AAPS 3.x.">Προστέθηκε στη λίστα ινσουλινών σας από το αντίγραφο ασφαλείας: %1$s. Δεν χρησιμοποιείται ακόμα: επιλέξτε τη σωστή όταν ενεργοποιήσετε το προφίλ σας, και κάντε το πριν το Nightscout κατεβάσει τις παλαιότερες θεραπείες σας.</string>
     <string name="import_applying">Εφαρμογή ρυθμίσεων…</string>
     <string name="import_replace_pump_settings">Αντικατάσταση και των ρυθμίσεων αντλίας</string>
     <string name="import_replace_pump_settings_summary">Αφήστε το απενεργοποιημένο για να κρατήσετε την αντλία με την οποία είναι συζευγμένο αυτό το τηλέφωνο. Ενεργοποιήστε το όταν κάνετε επαναφορά σε νέο τηλέφωνο με την ίδια αντλία.</string>
@@ -1140,7 +1160,6 @@
     <string name="graph_bg">Γράφημα BG</string>
     <string name="graph_height">Ύψος γραφήματος [dp]</string>
     <string name="predictions_shortname" comment="Short label for Predictions graph series">PRED</string>
-    <string name="basal_shortname" comment="Short label for Basal, used in graph labels">BAS</string>
     <!-- Graph series short names (used as graph labels, keep very short) -->
     <string name="deviation_shortname" comment="Short label for Deviations graph series">DEV</string>
     <string name="activity_shortname" comment="Short label for Activity graph series">ACT</string>
@@ -1206,5 +1225,6 @@
     <string name="units_sec">δευτ.</string>
     <string name="units_years">έτη</string>
     <string name="prefs_range_title">Εύρος εμφάνισης</string>
+    <string name="pump_stopped_bolus" comment="%1$s=insulin given, with unit. Example: 0.30 U">Η αντλία σταμάτησε το bolus μετά από %1$s. Ελέγξτε την αντλία πριν από το επόμενο bolus.</string>
     <string name="secrets_not_protected">Δεν βρέθηκε αποθήκη κλειδιών συστήματος σε αυτόν τον υπολογιστή. Τα κλειδιά που προστατεύουν τις ρυθμίσεις σας και τη σύζευξη με την κύρια συσκευή φυλάσσονται σε αρχεία δίπλα στα δεδομένα, οπότε όποιος πάρει αντίγραφο των αρχείων σας παίρνει και αυτά. Σε Linux, εγκαταστήστε και ξεκινήστε ένα keyring (για παράδειγμα GNOME Keyring ή KWallet) και μετά ξεκινήστε ξανά το AAPS.</string>
 </resources>

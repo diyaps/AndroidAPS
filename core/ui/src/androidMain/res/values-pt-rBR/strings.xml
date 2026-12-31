@@ -136,7 +136,7 @@
     <string name="insulin_activation_failed_reason" comment="%1$s=localized failure reason, a complete sentence that already ends with its own full stop, so do not add one after the placeholder. Example: The insulin was not switched: The master is offline. Your previous insulin is still in use.">A insulina não foi trocada: %1$s Sua insulina anterior continua em uso.</string>
     <string name="insulin_activation_unconfirmed">Não foi possível confirmar a troca de insulina. Verifique qual insulina está ativa no seu perfil antes de administrar.</string>
     <string name="insulin_not_switched_reason" comment="%1$s=why the switch was refused, a sentence the user reads as it is. Example: The insulin was not switched. Your previous insulin is still in use. (empty line) Basal rate is not compatible with the current pump and cannot be activated.">A insulina não foi trocada. Sua insulina anterior continua em uso.\n\n%1$s</string>
-    <string name="fill_prime_failed_insulin_not_switched" comment="%1$s=the delivery error message from the failed prime. Shown as one message because the insulin switch was chained to the prime succeeding.">%1$s\n\nA insulina também não foi trocada.</string>
+    <string name="fill_prime_failed_insulin_not_switched" comment="%1$s=the delivery error message from the failed prime. Shown as one message because the insulin switch was chained to the prime succeeding.">%1$s\n\nA insulina também não foi trocada. Se a nova insulina já estiver na bomba, não conecte a bomba e faça a troca de insulina novamente.</string>
     <string name="active"><![CDATA[<Active>]]></string>
     <string name="date">Data</string>
     <string name="insulin_nickname_label">Apelido da insulina</string>
@@ -196,6 +196,10 @@
     <string name="notconfigured">Não configurado</string>
     <string name="loop_suspended_by_dst">Loop suspenso pelo horário de verão</string>
     <string name="required">req</string>
+    <string name="carbs_required_amount" comment="Under the COB value in the overview: the carbs the loop asks you to eat. %1$s=the amount with its unit. Example: 45 g required">%1$s necessários</string>
+    <string name="carbs_later_amount" comment="In the place of the COB name in the overview: carbs entered for a later time, not counted in COB yet. %1$s=the amount with its unit. Example: 50 g later">%1$s mais tarde</string>
+    <string name="cob_slow_absorption" comment="Under the COB value in the overview: carbs absorb slower than AAPS expects, so COB may be too high. Keep it short.">absorção lenta</string>
+    <string name="cob_with_future_carbs" comment="COB and the carbs entered for a later time, not counted in COB yet. %1$s=COB with its unit, %2$s=the later carbs with their unit. Example: 16 g (50 g)">%1$s (%2$s)</string>
     <string name="a11y_arrow_triple_down">caindo muito rápido</string>
     <string name="a11y_arrow_double_down">caindo rapidamente</string>
     <string name="a11y_arrow_single_down">caindo</string>
@@ -226,11 +230,11 @@
     <string name="pump_wizard_profile_gate_pick">Selecione o perfil a ser aplicado na ativação.</string>
     <string name="pump_wizard_profile_gate_no_store">Nenhum perfil definido. Abra o Gerenciamento de perfis para criar um e inicie a ativação novamente.</string>
     <string name="reset">Redefinir</string>
-    <string name="profileswitch_ismissing">TrocaPerfil em falta. Por favor faça uma troca de perfil ou pressione \"Ativar Perfil\" em PerfilLocal.</string>
+    <string name="profileswitch_ismissing">Troca de perfil ausente. Faça uma troca de perfil ou pressione \"Ativar perfil\" no Perfil local.</string>
     <string name="profile">Perfil</string>
     <string name="percentage_label">Porcentagem</string>
     <string name="timeshift_label">Deslocamento de tempo</string>
-    <string name="confirm_remove_multiple_items">Tem certeza que deseja remover %1$d itens</string>
+    <string name="confirm_remove_multiple_items">Tem certeza de que deseja remover %1$d itens?</string>
     <string name="remove_not_on_master" comment="Shown on a client when removing records. %1$d = number of records the master does not have. Example: The master does not have 2 of these entries. They are not removed.">O dispositivo principal não tem %1$d destes registros. Eles não são removidos.</string>
     <string name="overview_treatment_label">Tratamento</string>
     <string name="copytolocalprofile">Criar novo perfil local a partir deste perfil?</string>
@@ -268,7 +272,6 @@
     <string name="isf_short">ISF</string>
     <string name="canceling_tbr_failed">Cancelamento do basal temporário falhou</string>
     <string name="canceling_eb_failed">Falhou o cancelamento do bólus estendido</string>
-    <string name="virtualpump_uploadstatus_title">Carregar status para NS ou Tidepool</string>
     <string name="iob_label">Insulina ativa (IOB)</string>
     <string name="loopstatus_targets">ALVOS:</string>
     <string name="loopstatus_OAPS_result">RESULTADO DO OAPS:</string>
@@ -344,7 +347,7 @@
     <string name="careportal_exercise">Exercício</string>
     <string name="careportal_announcement_message">Anúncio: %1$s</string>
     <string name="careportal_note_message">Observação: %1$s</string>
-    <string name="careportal_question_message">Questão : %1$s</string>
+    <string name="careportal_question_message">Pergunta: %1$s</string>
     <string name="careportal_exercise_message">Exercício : %1$s</string>
     <string name="careportal_pump_site_change_message" comment="Automation action that records a pump site change. %1$s = the note the user entered, may be empty. Example: Pump Site Change : new reservoir">Mudança de local da bomba: %1$s</string>
     <string name="careportal_pump_site_change">Alteração do local do cateter</string>
@@ -388,6 +391,8 @@
     <string name="scene_conflict_active_profile">A troca de perfil ativa será substituída</string>
     <string name="scene_conflict_active_running_mode">O modo de operação ativo será substituído</string>
     <string name="scene_conflict_active_scene">O cenário ativo \"%1$s\" será encerrado primeiro</string>
+    <string name="scene_running_refuses_change" comment="%1$s=name of the running scene. A temp target or profile change was asked for while a scene runs. Example: Scene &quot;Sport&quot; is running. Change it in the scene or end the scene first.">O cenário \"%1$s\" está em execução. Faça a alteração no cenário ou encerre-o primeiro.</string>
+    <string name="scene_running_temp_target_not_set" comment="%1$s=name of the running scene. Confirmation line: the temp target of this action is left out, the rest is done. Example: Temp target not set: scene &quot;Sport&quot; is running">Alvo temporário não definido: o cenário \"%1$s\" está em execução</string>
     <string name="scene_action_tt">Alvo temporário: %1$s</string>
     <string name="scene_action_profile" comment="%1$s=profile name, %2$d=percentage. Example: Profile: Default 150%">Perfil: %1$s %2$d%%</string>
     <string name="scene_action_profile_pct_only" comment="%1$d=percentage, used when no specific named profile. Example: Profile: 150%">Perfil: %1$d%%</string>
@@ -399,9 +404,6 @@
     <string name="scene_management_desc">Criar, editar e gerenciar cenários</string>
     <string name="scene_start_from_template">Começar a partir de um modelo</string>
     <string name="scene_editor_target">Alvo</string>
-    <string name="scene_editor_tt_preset">Predefinição de TT</string>
-    <string name="scene_editor_no_tt_presets">Nenhuma predefinição de TT configurada</string>
-    <string name="scene_editor_select_tt_preset">Selecionar uma predefinição</string>
     <string name="scene_editor_percentage">Porcentagem</string>
     <string name="scene_editor_profile">Perfil</string>
     <string name="scene_editor_keep_current_profile">-- Manter o atual --</string>
@@ -417,6 +419,17 @@
     <string name="scene_duration_indefinite">Indefinido (encerramento manual)</string>
     <string name="scene_some_actions_failed">Algumas ações falharam</string>
     <string name="scene_no_active">Nenhum cenário ativo</string>
+    <string name="scene_change_ends" comment="Label of the new end time of a running scene, in a confirmation line Ends: 15:30">Termina</string>
+    <string name="scene_change_no_end">Este cenário não tem fim, por isso não é possível mudar o fim dele.</string>
+    <string name="scene_change_end_not_later">O novo fim deve ser depois da hora atual.</string>
+    <string name="scene_ongoing" comment="Name of a scene made directly in the scenes sheet from a few values (profile %, target, SMB, end). It is not saved in the list of scenes and always has an end.">Em andamento</string>
+    <string name="scene_ongoing_needs_end">Um cenário em andamento precisa de um fim.</string>
+    <string name="scene_ongoing_other_started">Outro cenário foi iniciado antes, por isso nada foi alterado.</string>
+    <string name="scene_ongoing_summary">Altere a porcentagem do perfil, o alvo ou o SMB por um tempo</string>
+    <string name="scene_apply" comment="Button on the running scene card that applies the changed values">Aplicar</string>
+    <string name="scene_start" comment="Button that starts the ongoing scene with the values set on its card">Iniciar</string>
+    <string name="scene_until_ended" comment="Shown as the end time of a running scene that has no end">Até você encerrar</string>
+    <string name="scene_target_none" comment="Shown as the target of a scene that sets no temporary target">Nenhum</string>
     <string name="scene_some_reverts_failed">Algumas ações de reversão falharam</string>
     <string name="scene_no_profile_store">Nenhum armazenamento de perfil disponível</string>
     <string name="scene_no_actions">O cenário não tem ações</string>
@@ -425,9 +438,7 @@
     <string name="scene_lock_banner_control_disabled">O dispositivo principal desativou o controle remoto. Os controles do cenário serão retomados quando ele for reativado no dispositivo principal.</string>
     <string name="master_offline_banner">Dispositivo principal inacessível. A edição fica desativada até que a conexão seja restaurada.</string>
     <string name="master_control_disabled_banner">O dispositivo principal desativou o controle remoto. A edição fica desativada até que ele seja reativado no dispositivo principal.</string>
-    <string name="hardened_mode_on">Modo reforçado ativado</string>
-    <string name="hardened_mode_title">Modo reforçado</string>
-    <string name="hardened_mode_info_open">Sobre o modo reforçado</string>
+    <string name="simple_mode_banner" comment="Banner at the top of a settings screen. %1$s = name of the settings section that holds the Simple mode switch. Example: Simple mode is on, so some settings are hidden. You can turn it off in General.">O Modo simples está ativado, por isso algumas configurações estão ocultas. Você pode desativá-lo em %1$s.</string>
     <string name="client_role_read_only" comment="Short label of a client role on a segmented button: the phone may only show data">Somente leitura</string>
     <string name="client_role_meal_assistant" comment="Short label of a client role on a segmented button: may give boluses and enter carbs">Refeições</string>
     <string name="client_role_caregiver" comment="Short label of a client role on a segmented button: may use everything but not change settings">Cuidador</string>
@@ -437,7 +448,6 @@
     <string name="client_roles_info_open">Sobre as funções</string>
     <string name="client_roles_info">Cada telefone pareado tem uma função. O telefone principal a verifica em cada comando, e o telefone mostra apenas o que a sua função permite. Uma nova função vale imediatamente, sem parear novamente.\n\nSomente leitura: o telefone continua pareado, mas apenas mostra dados.\n\nRefeições: bólus, calculadora de bólus, Assistente rápido e carboidratos. Também pode parar um bólus em andamento. Carboidratos inseridos aqui podem fazer o loop dar mais insulina.\n\nCuidador: tudo o que um usuário faz no AAPS, como alvos temporários, trocas de perfil e de insulina, modo do loop, basal temporária, bólus estendido, cenários, eventos do Careportal, calibrações e remoção de registros. Não pode alterar configurações nem predefinições.\n\nAdmin: tudo, incluindo configurações e predefinições (Assistente rápido, predefinições de alvo temporário, cenários, perfis, automação, insulina).</string>
     <string name="client_read_only_banner">Este telefone está no modo somente leitura no telefone principal.</string>
-    <string name="hardened_mode_info">O telefone principal aceita alterações apenas de clientes pareados. Ele não aceita tratamentos, alvos temporários, mudanças de perfil, mudanças do modo de operação nem exclusões feitas diretamente no Nightscout, por exemplo no site ou em outros apps. As configurações para aceitar dados do Nightscout ficam ocultas enquanto o modo reforçado está ativado. Os comandos SMS não são afetados.\n\nO telefone principal continua enviando todos os dados para o Nightscout, incluindo a glicose. Se ele recebe a glicose do Nightscout, continua recebendo a glicose de lá.\n\nPara carregar o histórico em um novo telefone principal, use a Sincronização completa no NSClient. A Sincronização completa pega tudo o que está no Nightscout, incluindo os perfis.\n\nO controle remoto pelos clientes precisa de uma conexão WebSocket funcionando com o Nightscout, no telefone principal e nos clientes pareados. O modo simples sempre ativa o modo reforçado. Para desativá-lo, saia do modo simples e desative o controle por clientes no telefone principal.</string>
     <string name="scene_lock_reason_master_offline">Dispositivo principal desconectado</string>
     <string name="scene_lock_reason_control_disabled">Controle remoto desativado</string>
     <string name="scene_lock_reason_scene_active">Encerre o cenário em execução primeiro</string>
@@ -446,6 +456,7 @@
     <string name="clientcontrol_action_cancel_temp_target">Cancelar alvo temporário</string>
     <string name="clientcontrol_action_activate_scene">Ativar cenário %1$s</string>
     <string name="clientcontrol_action_deactivate_scene">Encerrar cenário</string>
+    <string name="clientcontrol_action_change_scene" comment="%1$s=name of the running scene. Shown while the change is sent to the main phone. Example: Change scene Sport">Alterar cenário %1$s</string>
     <string name="clientcontrol_action_update_settings">Atualizar configurações</string>
     <string name="clientcontrol_action_deliver_bolus">Administrar bólus</string>
     <string name="clientcontrol_action_eat_reminder">Alterar lembrete de refeição</string>
@@ -586,11 +597,12 @@
     <string name="pump_not_configured">Bomba não configurada</string>
     <!--    PumpEnactResult-->
     <string name="enacted">Executado</string>
-    <string name="comment">Commentário</string>
+    <string name="comment">Comentário</string>
     <string name="percent">Porcentagem</string>
     <string name="absolute">Absoluto</string>
     <string name="waitingforpumpresult">Aguardando resultados</string>
     <string name="smb_shortname">SMB</string>
+    <string name="smb_not_allowed_now" comment="Read by a screen reader at the BG circle: SMB is on, but the last loop run did not allow it, for example for a high temp target or a low predicted glucose">SMB não permitido agora</string>
     <!--    CarbsReq-->
     <string name="carbsreq">%1$d g de carboidratos necessários em %2$d minutos</string>
     <string name="basalrate">Basal</string>
@@ -661,7 +673,7 @@
     <string name="uel_ns_queue_cleared">NS FILA LIMPA</string>
     <string name="uel_ns_settings_copied">CONFIGURAÇÕES DE NS COPIADAS</string>
     <string name="uel_error_dialog_ok">ERROR DIALOG OK</string>
-    <string name="uel_error_dialog_mute">Silenciar diálogo de erros </string>
+    <string name="uel_error_dialog_mute">Silenciar diálogo de erros</string>
     <string name="uel_error_dialog_mute_5min">Silenciar diálogo de erros por 5min</string>
     <string name="uel_objective_started">Objetivo iniciado</string>
     <string name="uel_objective_unstarted">Objetivo não iniciado</string>
@@ -703,6 +715,7 @@
     <string name="uel_running_mode_updarted">MODO DE OPERAÇÃO ATUALIZADO</string>
     <string name="uel_scene_activated">CENÁRIO ATIVADO</string>
     <string name="uel_scene_deactivated">CENÁRIO DESATIVADO</string>
+    <string name="uel_scene_changed">CENÁRIO ALTERADO</string>
     <string name="uel_remote_config_changed">CONFIGURAÇÃO REMOTA ALTERADA</string>
     <!-- HardLimits -->
     <string name="temp_target_low_target">Valor inferior do alvo temporário</string>
@@ -718,6 +731,7 @@
     <string name="no_profile_selected">Nenhum perfil selecionado</string>
     <string name="missing_profile_name">Nome do perfil ausente</string>
     <string name="profile_clone_name" comment="Name of a cloned profile. %1$s=name of the original profile. Example: Normal copy">Cópia de %1$s</string>
+    <string name="profile_clone_name_numbered" comment="Name of a cloned profile when the name without a number is already used. %1$s=name of the original profile, %2$d=number, 2 or more. Example: Normal copy 2">Cópia %2$d de %1$s</string>
     <string name="profile_not_saved_activate">Perfil não salvo. Salve o perfil antes de ativá-lo.</string>
     <string name="profile_basal_not_compatible_with_pump">A taxa basal não é compatível com a bomba atual e não pode ser ativada. Reduza a porcentagem ou ajuste a taxa basal.</string>
     <string name="profile_basal_below_pump_minimum">A taxa basal está abaixo do mínimo da bomba atual e não pode ser ativada. Aumente a porcentagem ou ajuste a taxa basal.</string>
@@ -726,7 +740,7 @@
     <string name="error_in_isf_values">Erro nos valores de ISF</string>
     <string name="error_in_basal_values">Erro nos valores da basal</string>
     <string name="error_in_target_values">Erro nos valores de alvo</string>
-    <string name="profile_name_contains_dot">Nome do perfil contém pontos.\nIsso não é suportado pelo NS.\nPerfil não foi enviado para o NS.</string>
+    <string name="profile_name_contains_dot">Alguns nomes de perfil contêm pontos.\nIsso não é suportado pelo NS.\nOs perfis não serão enviados ao NS.</string>
     <string name="invalid_profile_not_accepted">Perfil inválido %1$s não aceito do NS</string>
     <string name="errors">Erros</string>
     <!-- Command Queue + readStatus reasons -->
@@ -789,6 +803,7 @@
     <string name="wizard_set_alarm">Definir alarme</string>
     <string name="eat_reminder_title">Hora de comer</string>
     <string name="eat_reminder_countdown" comment="Time left until it is time to eat, as minutes:seconds. %1$d=minutes, %2$02d=seconds with two digits. Example: 12:05">%1$d:%2$02d</string>
+    <string name="eat_reminder_rings_at" comment="The running eat reminder in the notification stream. %1$s=time of day. Example: Rings at 19:25">Toca às %1$s</string>
     <string name="eat_reminder_total_wait" comment="The whole wait of the eat reminder, from the start until it rings. Each +5 min makes it longer. %1$s=length with unit. Example: Total wait: 25 min">Espera total: %1$s</string>
     <string name="eat_reminder_rung">O tempo acabou</string>
     <string name="eat_reminder_extend" comment="Button that moves the eat reminder later. %1$d=minutes. Example: +5 min">+%1$d min</string>
@@ -890,6 +905,8 @@
     <!-- <unattended_export result messages> -->
     <string name="export_result_message_exported">Configurações exportadas</string>
     <string name="export_result_message_failed">FALHA ao exportar configurações!</string>
+    <string name="export_result_message_cloud_failed">Configurações exportadas localmente, mas a exportação para o armazenamento em nuvem FALHOU!</string>
+    <string name="export_result_message_local_failed">Configurações exportadas para o armazenamento em nuvem, mas a exportação local FALHOU!</string>
     <string name="export_result_message_about_to_expire">Configurações exportadas: a senha expirará em breve. Exporte manualmente e insira a senha novamente.</string>
     <string name="export_result_message_expired">Exportação de configurações cancelada: a senha expirou. Exporte manualmente e insira a senha novamente!</string>
     <string name="export_result_message_disabled">Aviso (automação): a exportação de configurações não está ativada!</string>
@@ -998,7 +1015,7 @@
     <string name="cannula">Cânula</string>
     <string name="patch_pump">Bomba patch</string>
     <!-- Site Rotation -->
-    <string name="select_location">Clique abaixo para selecionar o local de infusão</string>
+    <string name="select_location">Toque abaixo para selecionar o local</string>
     <!-- About -->
     <string name="cta_dont_kill_my_app_info">Não encerre meu aplicativo?</string>
     <string name="fabric_upload_disabled">Envio de logs de erro desativado!</string>
@@ -1047,6 +1064,7 @@
     <string name="unsaved_changes">Alterações não salvas</string>
     <string name="unsaved_changes_message">Você tem alterações não salvas. O que deseja fazer?</string>
     <string name="discard">Descartar</string>
+    <string name="discard_device" comment="Button that throws away a used patch or pod. Not the same as discarding unsaved changes in a dialog.">Descartar</string>
     <string name="ic_dynamic_label_warning">Seu algoritmo pode fornecer um cálculo dinâmico de IC. Os valores abaixo só podem ser usados como fallback caso faltem dados ou apenas como valor de referência.</string>
     <string name="isf_dynamic_label_warning">Seu algoritmo pode fornecer um cálculo dinâmico de ISF. Os valores abaixo só podem ser usados como fallback caso faltem dados ou apenas como valor de referência.</string>
     <string name="add_time_block">Adicionar bloco de horário</string>
@@ -1064,9 +1082,10 @@
     <string name="wiki_search_offline">A pesquisa na documentação requer conexão com a internet</string>
     <string name="no_search_results">Nenhum resultado encontrado</string>
     <string name="search_plugin_disabled">Plugin %1$s desativado</string>
+    <string name="search_recent">Pesquisas recentes</string>
+    <string name="search_history_remove">Remover das pesquisas recentes</string>
     <!--    Food Management -->
     <string name="food_management">Alimentos</string>
-    <string name="food_deleted">Alimento excluído</string>
     <string name="edit_food">Editar alimento</string>
     <string name="add_food">Adicionar alimento</string>
     <string name="name">Nome</string>
@@ -1074,13 +1093,13 @@
     <string name="subcategory">Subcategoria</string>
     <string name="portion">Porção</string>
     <string name="unit_label">Unidade</string>
-    <string name="undo">Desfazer</string>
     <string name="no_data">Nenhum dado</string>
     <string name="manage_food_desc">Gerenciar entradas do banco de alimentos</string>
     <string name="label_carbs_g">Carboidratos (g)</string>
     <string name="label_fat_g">Gordura (g)</string>
     <string name="label_protein_g">Proteína (g)</string>
     <string name="label_energy_kj">Energia (kJ)</string>
+    <string name="food_not_on_master" comment="%1$s=name of the food. Example: Apple">O dispositivo principal não tem o alimento %1$s.</string>
     <!--    Log Settings-->
     <string name="nav_logsettings">Configurações de logs</string>
     <string name="resettodefaults">Redefinir para padrões</string>
@@ -1110,6 +1129,7 @@
     <string name="import_apply_message" comment="%1$d=how many settings change. Example: Settings to change: 34.">Configurações a alterar: %1$d. Os plugins alterados serão reiniciados.</string>
     <string name="import_apply_message_pump_kept" comment="%1$d=how many settings change, %2$d=how many pump settings are left untouched. Example: Settings to change: 34. Pump settings kept: 6.">Configurações a alterar: %1$d. Configurações da bomba mantidas: %2$d, para que sua bomba continue funcionando.</string>
     <string name="import_pump_fell_back" comment="%1$s=name of the pump driver now active, e.g. Virtual pump. Shown when an import left no pump selected.">As configurações importadas não selecionaram nenhuma bomba que este telefone tenha. %1$s está ativo agora — verifique as configurações da sua bomba.</string>
+    <string name="import_insulin_added" comment="%1$s=insulin name(s) from the old backup, e.g. Free-Peak Oref 38m 6h U100. Shown after importing a backup from AAPS 3.x.">Adicionado à sua lista de insulinas a partir do backup: %1$s. Ainda não está em uso: selecione a insulina correta ao ativar seu perfil, e faça isso antes que o Nightscout baixe seus tratamentos antigos.</string>
     <string name="import_applying">Aplicando configurações…</string>
     <string name="import_replace_pump_settings">Substituir também as configurações da bomba</string>
     <string name="import_replace_pump_settings_summary">Deixe desligado para manter a bomba pareada com este telefone. Ligue ao restaurar em um novo telefone com a mesma bomba.</string>
@@ -1140,7 +1160,6 @@
     <string name="graph_bg">Gráfico de glicemia</string>
     <string name="graph_height">Altura do gráfico [dp]</string>
     <string name="predictions_shortname" comment="Short label for Predictions graph series">PRED</string>
-    <string name="basal_shortname" comment="Short label for Basal, used in graph labels">BAS</string>
     <!-- Graph series short names (used as graph labels, keep very short) -->
     <string name="deviation_shortname" comment="Short label for Deviations graph series">DEV</string>
     <string name="activity_shortname" comment="Short label for Activity graph series">ACT</string>
@@ -1206,5 +1225,6 @@
     <string name="units_sec">s</string>
     <string name="units_years">a</string>
     <string name="prefs_range_title">Intervalo para visualização</string>
+    <string name="pump_stopped_bolus" comment="%1$s=insulin given, with unit. Example: 0.30 U">A bomba parou o bólus após %1$s. Verifique a bomba antes do próximo bólus.</string>
     <string name="secrets_not_protected">Nenhum armazenamento de chaves do sistema foi encontrado neste computador. As chaves que protegem suas configurações e o pareamento com o dispositivo principal ficam em arquivos ao lado dos dados, então quem conseguir uma cópia dos seus arquivos também as obtém. No Linux, instale e inicie um chaveiro (por exemplo, GNOME Keyring ou KWallet) e depois inicie o AAPS novamente.</string>
 </resources>

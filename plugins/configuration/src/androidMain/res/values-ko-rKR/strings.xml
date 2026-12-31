@@ -6,8 +6,8 @@
     <string name="previous_button">이전</string>
     <string name="setupwizard_finish">완료</string>
     <string name="welcome">환영합니다</string>
-    <string name="welcometosetupwizard">설정 마법사에 오신 것을 환영합니다. 설정 과정을 안내해 드립니다.\n</string>
-    <string name="end_user_license_agreement">최종 사용자 라이선스 동의서</string>
+    <string name="welcometosetupwizard">설정 마법사에 오신 것을 환영합니다. 설정 과정을 안내해 드립니다.</string>
+    <string name="end_user_license_agreement">최종 사용자 라이선스 계약</string>
     <string name="end_user_license_agreement_text">이 프로그램을 의학적 결정을 내리는 데 사용해서는 안되며, 여기에 대한 어떠한 보증도 없습니다. 이 프로그램의 품질과 성능에 관한 모든 위험은 사용자에게 있습니다.\nMUST NOT BE USED TO MAKE MEDICAL DECISIONS. THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY APPLICABLE LAW. EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM “AS IS” WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE. THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM IS WITH YOU. SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF ALL NECESSARY SERVICING, REPAIR OR CORRECTION.</string>
     <string name="end_user_license_agreement_i_understand">모두 이해하였고 동의합니다.</string>
     <string name="display_settings">화면 설정</string>
@@ -37,14 +37,12 @@
     <string name="setupwizard_permissions_info">AAPS가 제대로 작동하려면 저장소 접근과 권한이 필요합니다. 아래에서 필요한 권한을 허용하십시오.</string>
     <string name="setupwizard_pump_riley_link_status">RileyLink 상태:</string>
     <string name="setupwizard_client_control_title">클라이언트 제어</string>
-    <string name="setupwizard_client_control_info">클라이언트 기기를 페어링하면 Nightscout를 통해 이 마스터에 서명된 명령을 보낼 수 있습니다. AAPS를 원격으로 제어하는 새로운 권장 방법입니다.</string>
-    <string name="setupwizard_ns_receive_info">Nightscout에서 처치와 데이터를 직접 받는 기능(보안이 낮은 방법)은 이제 기본으로 꺼져 있습니다. 아직 필요한 경우에만 아래 설정을 여십시오. NS나 타사 앱으로 데이터를 입력하려면 이 기능이 필요합니다.</string>
-    <string name="setupwizard_open_ns_receive_settings">Nightscout 데이터 수신</string>
+    <string name="setupwizard_client_control_info">클라이언트 기기를 페어링하면 Nightscout를 통해 이 마스터에 서명된 명령을 보낼 수 있습니다. AAPS를 원격으로 제어할 때 권장하는 방법입니다. 허가된 클라이언트에서 켤 때까지 클라이언트 제어는 꺼져 있습니다.</string>
+    <string name="setupwizard_master_ns_info">이 휴대폰은 클라이언트 제어를 통해서만 다른 휴대폰의 변경 사항을 받습니다. 웹사이트나 다른 앱 등 Nightscout에서 한 처치, 임시 목표, 프로파일 변경, 실행 모드 변경, 삭제는 받지 않습니다. SMS 명령은 영향을 받지 않습니다.\n\n이 휴대폰은 모든 데이터를 Nightscout에 업로드합니다. Nightscout에서 혈당을 받는 경우에는 계속 Nightscout에서 혈당을 받습니다.\n\n새 휴대폰에 이력을 불러오려면 NSClient에서 전체 동기화를 사용하십시오.</string>
     <string name="setupwizard_pair_with_master_info">이 클라이언트를 마스터 AAPS와 페어링하여 보안 채널로 명령을 보낼 수 있게 하십시오. 페어링이 끝나면 설정이 완료됩니다.</string>
     <string name="setupwizard_setup_from_master_title">마스터에서 설정</string>
     <string name="setupwizard_setup_from_master_info">마스터에서 허가된 클라이언트를 열고 QR 코드로 이 휴대폰을 추가하십시오. QR 코드를 스캔하면 이 휴대폰 전용 토큰으로 Nightscout가 설정되고, 휴대폰도 페어링할 수 있습니다. 스캔이 끝나면 설정이 완료됩니다. QR 코드가 없으면 이 단계를 건너뛰고 Nightscout를 직접 설정하십시오.</string>
     <string name="setupwizard_scan_master_qr">QR 코드 스캔</string>
-    <string name="setupwizard_pairing_ws_warning">페어링에는 Nightscout 웹소켓 연결이 필요합니다. 이전 단계로 돌아가 먼저 활성화하십시오.</string>
     <string name="setupwizard_pairing_status_master">페어링된 클라이언트: %1$d</string>
     <string name="setupwizard_pairing_status_master_none">아직 페어링된 클라이언트가 없음</string>
     <string name="setupwizard_pairing_status_client_paired">마스터와 페어링됨</string>
@@ -57,7 +55,7 @@
     <string name="configbuilder_pump_description">어떤 펌프를 AAPS에서 사용하시겠습니까?</string>
     <string name="configbuilder_aps_description">어떤 APS 알고리즘이 치료를 조정해야 합니까?</string>
     <string name="configbuilder_sync_description">데이터 업로드, 동기화 및 통신 플러그인.</string>
-    <string name="configbuilder_bgsource_description">AAPS가 어디에서 데이터를 가져옵니까?</string>
+    <string name="configbuilder_bgsource_description">AAPS가 어디에서 데이터를 가져와야 합니까?</string>
     <string name="configbuilder_sensitivity_description">어떤 민감도 알고리즘을 사용하겠습니까?</string>
     <string name="allow_hardware_pump_text">주의: 하드웨어 펌프를 활성화하고 연결하면 AAPS가 프로파일의 기저 설정을 펌프로 복사하여 펌프에 저장된 기존 기저 주입량을 덮어씁니다. AAPS의 기저 설정이 올바른지 확인하십시오. 확실하지 않거나 펌프의 기저 설정을 덮어쓰고 싶지 않으면 취소를 누르고 나중에 다시 펌프로 전환하십시오.</string>
     <string name="nsclient_version_does_not_match">AAPSClient 버전이 AAPS 버전과 일치하지 않습니다. 업데이트하십시오.</string>

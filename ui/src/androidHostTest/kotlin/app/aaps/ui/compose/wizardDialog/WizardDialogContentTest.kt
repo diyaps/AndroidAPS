@@ -1,28 +1,44 @@
 package app.aaps.ui.compose.wizardDialog
 
 import android.content.Context
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import app.aaps.core.interfaces.resources.TextRefIdRegistry
 import app.aaps.core.interfaces.utils.DecimalFormatter
 import app.aaps.ui.UiStringIds
+import app.aaps.ui.compose.testing.textProblems
 import com.google.common.truth.Truth.assertThat
 import org.junit.Before
 import org.junit.Rule
@@ -47,6 +63,7 @@ class WizardDialogContentTest {
     val compose = createComposeRule()
 
     private val decimalFormatter: DecimalFormatter = mock()
+    private var onLayout: (() -> Unit)? = null
 
     private lateinit var closeLabel: String
     private lateinit var calculationTitle: String
@@ -156,6 +173,154 @@ class WizardDialogContentTest {
         compose.onNode(recordOnlyBanner).assertIsDisplayed()
     }
 
+    @Test
+    fun correctionButtonsStayInPlaceWhenTheCalculationArrivesAfterTheInputChange() {
+        checkCorrectionButtonPositions(expanded = false)
+    }
+
+    @Test
+    fun expandedCorrectionButtonsStayInPlaceWhenTheCalculationArrivesAfterTheInputChange() {
+        checkCorrectionButtonPositions(expanded = true)
+    }
+
+    private fun checkCorrectionButtonPositions(expanded: Boolean) {
+        var state by mutableStateOf(loaded().copy(hasResult = true, calculationExpanded = true, totalInsulin = 1.0, showNotes = true))
+        setWizard(
+            uiState = { state },
+            onDirectCorrectionChange = { state = state.copy(directCorrection = it) }
+        )
+        if (expanded) {
+            val ctx: Context = RuntimeEnvironment.getApplication()
+            compose.onNodeWithContentDescription(
+                ctx.getString(CoreUiR.string.a11y_expand_button_description, ctx.getString(CoreUiR.string.wizard_correction))
+            ).performScrollTo().performClick()
+        }
+        val plus = compose.onNodeWithContentDescription(stepDescription(CoreUiR.string.wizard_correction, true, "0.10", "U"))
+        val minus = compose.onNodeWithContentDescription(stepDescription(CoreUiR.string.wizard_correction, false, "0.10", "U"))
+        plus.performScrollTo().assertIsDisplayed()
+        val top = plus.fetchSemanticsNode().boundsInRoot.top
+        val plusPosition = plus.fetchSemanticsNode().boundsInRoot.center
+        val minusPosition = minus.fetchSemanticsNode().boundsInRoot.center
+        val placedPositions = recordPlacedPositions(plus.fetchSemanticsNode())
+
+        compose.onRoot().performTouchInput { click(plusPosition) }
+        assertThat(state.directCorrection).isWithin(0.001).of(0.1)
+        assertThat(plus.fetchSemanticsNode().boundsInRoot.top).isWithin(1f).of(top)
+        compose.runOnIdle { state = state.copy(insulinFromCorrection = state.directCorrection) }
+        plus.assertIsDisplayed()
+        assertThat(plus.fetchSemanticsNode().boundsInRoot.top).isWithin(1f).of(top)
+
+        compose.onRoot().performTouchInput { click(minusPosition) }
+        compose.runOnIdle { state = state.copy(insulinFromCorrection = state.directCorrection) }
+        assertThat(state.directCorrection).isEqualTo(0.0)
+        plus.assertIsDisplayed()
+        assertThat(plus.fetchSemanticsNode().boundsInRoot.top).isWithin(1f).of(top)
+        assertPlacedPositions(placedPositions, top)
+    }
+
+    @Test
+    fun percentageButtonsStayInPlaceWhenSubtotalRowsAppearAndDisappear() {
+        checkPercentageButtonPositions(expanded = false)
+    }
+
+    @Test
+    fun expandedPercentageButtonsStayInPlaceWhenSubtotalRowsAppearAndDisappear() {
+        checkPercentageButtonPositions(expanded = true)
+    }
+
+    @Test
+    fun percentageButtonsStayInPlaceAtTheBottomWhenTheScrollLimitShrinks() {
+        checkPercentageButtonPositions(expanded = false, atBottom = true)
+    }
+
+    /**
+     * No text of the calculator is broken or cut at a phone width, up to the largest font. At font 2.0
+     * "Correction:" broke before its colon beside its plus and minus buttons; now the buttons go under it.
+     */
+    @Test
+    @Config(qualifiers = "w900dp-h1800dp")
+    fun nothingIsBrokenAtAnyPhoneWidthOrFont() {
+        var window by mutableStateOf(320 to 1f)
+        setWizard(
+            uiState = { loaded().copy(hasResult = true, calculationExpanded = true, totalInsulin = 1.0, insulinFromCorrection = 0.5) },
+            window = { window }
+        )
+        val problems = mutableListOf<String>()
+        for (fontScale in listOf(1f, 1.3f, 2f)) {
+            for (widthDp in 320..480 step 80) {
+                window = widthDp to fontScale
+                compose.waitForIdle()
+                problems += compose.textProblems("$widthDp dp, font $fontScale")
+            }
+        }
+        assertThat(problems).isEmpty()
+    }
+
+    private fun checkPercentageButtonPositions(expanded: Boolean, atBottom: Boolean = false) {
+        var state by mutableStateOf(
+            loaded().copy(hasResult = true, calculationExpanded = true, totalInsulin = 1.0, showNotes = !atBottom, simpleMode = atBottom)
+        )
+        setWizard(uiState = { state }, onPercentageChange = { state = state.copy(percentage = it.toInt()) })
+        if (expanded) {
+            val ctx: Context = RuntimeEnvironment.getApplication()
+            compose.onNodeWithContentDescription(
+                ctx.getString(CoreUiR.string.a11y_expand_button_description, ctx.getString(CoreUiR.string.wizard_use_percentage))
+            ).performScrollTo().performClick()
+        }
+        val plus = compose.onNodeWithContentDescription(stepDescription(CoreUiR.string.wizard_use_percentage, true, "5", "%"))
+        val minus = compose.onNodeWithContentDescription(stepDescription(CoreUiR.string.wizard_use_percentage, false, "5", "%"))
+        plus.performScrollTo().assertIsDisplayed()
+        if (atBottom) {
+            val scroll = compose.onNode(hasScrollAction())
+            val range = scroll.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
+            scroll.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, range.maxValue()) }
+            compose.runOnIdle { assertThat(range.value()).isEqualTo(range.maxValue()) }
+        }
+        val top = plus.fetchSemanticsNode().boundsInRoot.top
+        val plusPosition = plus.fetchSemanticsNode().boundsInRoot.center
+        val minusPosition = minus.fetchSemanticsNode().boundsInRoot.center
+        val placedPositions = recordPlacedPositions(plus.fetchSemanticsNode())
+
+        repeat(2) {
+            compose.onRoot().performTouchInput { click(plusPosition) }
+            assertThat(state.percentage).isEqualTo(105)
+            plus.assertIsDisplayed()
+            assertThat(plus.fetchSemanticsNode().boundsInRoot.top).isWithin(1f).of(top)
+            compose.onRoot().performTouchInput { click(minusPosition) }
+            assertThat(state.percentage).isEqualTo(100)
+            plus.assertIsDisplayed()
+            assertThat(plus.fetchSemanticsNode().boundsInRoot.top).isWithin(1f).of(top)
+        }
+        assertPlacedPositions(placedPositions, top)
+
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText(calculationTitle))
+        val titleTop = compose.onNodeWithText(calculationTitle).fetchSemanticsNode().boundsInRoot.top
+        compose.runOnIdle { state = state.copy(percentage = 105) }
+        compose.onNodeWithText(calculationTitle).assertIsDisplayed()
+        assertThat(compose.onNodeWithText(calculationTitle).fetchSemanticsNode().boundsInRoot.top).isWithin(1f).of(titleTop)
+    }
+
+    private fun stepDescription(labelId: Int, increase: Boolean, step: String, unit: String): String {
+        val ctx: Context = RuntimeEnvironment.getApplication()
+        return ctx.getString(
+            if (increase) CoreUiR.string.a11y_plus_button_description else CoreUiR.string.a11y_min_button_description,
+            ctx.getString(labelId),
+            ctx.getString(CoreUiR.string.value_with_unit, step, unit)
+        )
+    }
+
+    /** Records the first placement of each state change, before any late scroll correction. */
+    private fun recordPlacedPositions(button: SemanticsNode): MutableList<Float> {
+        val positions = mutableListOf<Float>()
+        onLayout = { positions.add(button.boundsInRoot.top) }
+        return positions
+    }
+
+    private fun assertPlacedPositions(positions: List<Float>, expectedTop: Float) {
+        assertThat(positions).isNotEmpty()
+        positions.forEach { position -> assertThat(position).isWithin(1f).of(expectedTop) }
+    }
+
     private fun loaded(hasBgData: Boolean = true, bgAgeMinutes: Int = 0, forcedRecordOnly: Boolean = false) =
         WizardDialogUiState(
             initialized = true,
@@ -167,20 +332,50 @@ class WizardDialogContentTest {
             forcedRecordOnly = forcedRecordOnly
         )
 
-    /** [uiState] is read inside the composition, so a test can change the state after the first frame. */
-    private fun setWizard(uiState: () -> WizardDialogUiState, onNavigateBack: () -> Unit = {}, onProfileSelect: (Int) -> Unit = {}) {
+    /**
+     * [uiState] is read inside the composition, so a test can change the state after the first frame.
+     * [window], when given, is the width in dp and the system font scale, read the same way.
+     */
+    private fun setWizard(
+        uiState: () -> WizardDialogUiState,
+        onNavigateBack: () -> Unit = {},
+        onProfileSelect: (Int) -> Unit = {},
+        onPercentageChange: (Double) -> Unit = {},
+        onDirectCorrectionChange: (Double) -> Unit = {},
+        window: (() -> Pair<Int, Float>)? = null
+    ) {
         compose.setContent {
-            MaterialTheme {
+            val size = window?.invoke()
+            if (size == null) wizard(uiState, onNavigateBack, onProfileSelect, onPercentageChange, onDirectCorrectionChange)
+            else CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, size.second)) {
+                Box(Modifier.requiredSize(size.first.dp, WINDOW_HEIGHT)) {
+                    wizard(uiState, onNavigateBack, onProfileSelect, onPercentageChange, onDirectCorrectionChange)
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun wizard(
+        uiState: () -> WizardDialogUiState,
+        onNavigateBack: () -> Unit,
+        onProfileSelect: (Int) -> Unit,
+        onPercentageChange: (Double) -> Unit,
+        onDirectCorrectionChange: (Double) -> Unit
+    ) {
+        MaterialTheme {
+            val state = uiState()
+            Box(Modifier.onGloballyPositioned(remember(state) { { onLayout?.invoke() } })) {
                 WizardDialogContent(
-                    uiState = uiState(),
+                    uiState = state,
                     decimalFormatter = decimalFormatter,
                     unitsLabel = UNITS,
                     onBgChange = {},
                     onCarbsChange = {},
                     onAddCarbs = {},
                     onCarbsTypeChange = {},
-                    onPercentageChange = {},
-                    onDirectCorrectionChange = {},
+                    onPercentageChange = onPercentageChange,
+                    onDirectCorrectionChange = onDirectCorrectionChange,
                     onCarbTimeChange = {},
                     onNotesChange = {},
                     onProfileSelect = onProfileSelect,
@@ -201,6 +396,8 @@ class WizardDialogContentTest {
 
     private companion object {
 
+        /** Taller than the calculator at any width and font here, so the whole of it is laid out */
+        val WINDOW_HEIGHT = 1700.dp
         const val UNITS = "mg/dl"
         const val DAY = "Day"
         const val NIGHT = "Night"

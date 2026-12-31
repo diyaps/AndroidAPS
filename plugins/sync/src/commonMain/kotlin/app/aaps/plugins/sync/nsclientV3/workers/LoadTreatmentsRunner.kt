@@ -11,6 +11,7 @@ import app.aaps.core.nssdk.interfaces.NSAndroidClient
 import app.aaps.core.nssdk.localmodel.treatment.NSTreatment
 import app.aaps.core.objects.workflow.WorkOutcome
 
+import app.aaps.plugins.sync.nsclientV3.FullSyncSources
 import app.aaps.plugins.sync.nsclientV3.NSClientV3Plugin
 import app.aaps.plugins.sync.nsclientV3.NsIncomingDataProcessor
 import dev.zacsweers.metro.Inject
@@ -26,7 +27,8 @@ class LoadTreatmentsRunner(
     private val dateUtil: DateUtil,
     private val storeDataForDb: StoreDataForDb,
     private val nsIncomingDataProcessor: NsIncomingDataProcessor,
-    private val nsClientRepository: NSClientRepository
+    private val nsClientRepository: NSClientRepository,
+    private val fullSyncSources: FullSyncSources
 ) {
 
     suspend fun run(): WorkOutcome {
@@ -34,6 +36,8 @@ class LoadTreatmentsRunner(
 
         var continueLoading = true
         try {
+            // A Full sync on a master takes only the treatments of a master: find them first
+            if (nsClientV3Plugin.doingFullSync) fullSyncSources.load(nsAndroidClient)
             while (continueLoading) {
                 val isFirstLoad = nsClientV3Plugin.isFirstLoad(NsClient.Collection.TREATMENTS)
                 val lastLoaded =
@@ -59,6 +63,11 @@ class LoadTreatmentsRunner(
                     }
                     treatments = response.values
                     aapsLogger.debug(LTag.NSCLIENT, "TREATMENTS: $treatments")
+                    // Left out of the page, which still goes on: one bad document stopped the history here before
+                    for (unreadable in response.unreadable) {
+                        aapsLogger.error(LTag.NSCLIENT, "Unreadable treatment left out: $unreadable")
+                        nsClientRepository.addLog("◄ SKIP", unreadable)
+                    }
                     if (treatments.isNotEmpty()) {
                         val action = if (isFirstLoad) "RCV-F" else "RCV"
                         nsClientRepository.addLog("◄ $action", "${treatments.size} TRs from ${dateUtil.dateAndTimeAndSecondsString(lastLoaded)}")

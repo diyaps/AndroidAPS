@@ -7,6 +7,7 @@ import app.aaps.core.data.model.CA
 import app.aaps.core.data.model.CAL
 import app.aaps.core.data.model.EB
 import app.aaps.core.data.model.EPS
+import app.aaps.core.data.model.PS
 import app.aaps.core.data.model.GV
 import app.aaps.core.data.model.GlucoseUnit
 import app.aaps.core.data.model.HR
@@ -87,6 +88,7 @@ import app.aaps.core.interfaces.utils.DecimalFormatter
 import app.aaps.core.interfaces.utils.Round
 import app.aaps.core.interfaces.utils.Translator
 import app.aaps.core.interfaces.utils.TrendCalculator
+import app.aaps.core.interfaces.utils.fabric.FabricPrivacy
 import app.aaps.core.interfaces.workflow.CalculationSignals
 import app.aaps.core.keys.IntKey
 import app.aaps.core.keys.StringKey
@@ -120,6 +122,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.math.max
 
 /**
@@ -189,6 +192,7 @@ class OverviewDataCacheImpl(
     private val translator: Translator,
     private val rh: TextResolver,
     private val uiRestart: UiRestart,
+    fabricPrivacy: FabricPrivacy,
     @Assisted val signals: CalculationSignals,
     @Assisted val observeDatabase: Boolean
 ) : OverviewDataCache {
@@ -196,6 +200,13 @@ class OverviewDataCacheImpl(
     // Lazy lookup breaks the cache ↔ iobCobCalculator construction cycle.
     // Only used on DB-observation paths (observeDatabase == true).
     private val iobCobCalculator: IobCobCalculator get() = iobCobCalculatorProvider()
+
+    // Every graph value goes through this before it is stored in a flow, see NonFiniteGraphValues
+    private val nonFinite = NonFiniteGraphValues(fabricPrivacy)
+
+    private fun List<GraphDataPoint>.finite(series: String): List<GraphDataPoint> = nonFinite.drop(series, this, { it.timestamp }, { it.value })
+
+    private fun List<BgDataPoint>.finiteBg(series: String): List<BgDataPoint> = nonFinite.drop(series, this, { it.timestamp }, { it.value })
 
     private val scope = CoroutineScope(SupervisorJob() + aapsIoDispatcher)
 
@@ -385,11 +396,17 @@ class OverviewDataCacheImpl(
             // TT and EPS chip observers are handled below in Category B reactive graph observers
             // RM chip observer is also handled below in Category B
 
-            // Refresh trend arrow after bucketed data is created (bucketed data is ready after this event)
+            // Refresh trend arrow after bucketed data is created (bucketed data is ready after this event).
+            // This event comes with every new BG, so the TBR chip is read again here too. Two changes of
+            // the chip write nothing to the database, so no observer below sees them (#5744):
+            // - The scheduled basal changes during the day. The percent is a share of that basal.
+            // - A TBR starts. A pump clock ahead of the phone gives the row a start in the future, and the
+            //   read after the write can come before that start and find no TBR.
             scope.launch {
                 rxBus.toFlow(EventBucketedDataCreated::class).collect {
-                    aapsLogger.debug(LTag.UI, "Bucketed data created, refreshing BgInfo for trend arrow")
+                    aapsLogger.debug(LTag.UI, "Bucketed data created, refreshing BgInfo for trend arrow and TBR")
                     updateBgInfoFromDatabase()
+                    updateTbrFromDatabase()
                 }
             }
 
@@ -493,7 +510,7 @@ class OverviewDataCacheImpl(
                         .collect { updateTempTargetFromDatabase() }
                 }
             }
-            // EPS changes affect EPS graph, profile chip, TT chip, target line, and basal
+            // EPS changes affect EPS graph, profile chip, TT chip, TBR chip, target line, and basal
             scope.launch {
                 persistenceLayer.observeChanges(EPS::class)
                     .compensateForClockSkew(config, dateUtil)
@@ -503,9 +520,20 @@ class OverviewDataCacheImpl(
                         delay(500) // Allow ProfileFunctionImpl cache invalidation
                         updateProfileFromDatabase()
                         updateTempTargetFromDatabase()
+                        // The TBR chip shows a share of the profile basal. A new profile changes that share
+                        // while the TBR row stays the same, so the TB observer below does not run. Without
+                        // this call a TBR in U/h kept the percent of the old profile until its end (#5744).
+                        updateTbrFromDatabase()
                         rebuildTargetLine()
                         rebuildBasalGraph()
                     }
+            }
+            // How long a temporary switch lasts is in the PS, not the EPS: a PS made longer or shorter writes no EPS
+            scope.launch {
+                persistenceLayer.observeChanges(PS::class)
+                    .compensateForClockSkew(config, dateUtil)
+                    .debounce(300)
+                    .collect { updateProfileFromDatabase() }
             }
 
             // Observe basal-related DB changes
@@ -667,8 +695,7 @@ class OverviewDataCacheImpl(
                 state = TempTargetState.ACTIVE,
                 timestamp = tempTarget.timestamp,
                 duration = tempTarget.duration,
-                reason = tempTarget.reason,
-                recordId = tempTarget.id
+                reason = tempTarget.reason
             )
         } else {
             // No active TT - check profile
@@ -707,10 +734,12 @@ class OverviewDataCacheImpl(
 
         if (profile is ProfileSealed.EPS) {
             val eps = profile.value
-            isModified = eps.originalPercentage != 100 || eps.originalTimeshift != 0L || eps.originalDuration != 0L
+            // The EPS has no duration: a temporary switch is the requested one, with its own start and end
+            val temporary = profileFunction.getRequestedProfile()?.takeIf { it.duration > 0 }
+            isModified = eps.originalPercentage != 100 || eps.originalTimeshift != 0L || temporary != null
             percentage = eps.originalPercentage
-            timestamp = eps.timestamp
-            duration = eps.originalDuration
+            timestamp = temporary?.timestamp ?: eps.timestamp
+            duration = temporary?.duration ?: 0L
         }
 
         _profileFlow.value = ProfileDisplayData(
@@ -719,8 +748,7 @@ class OverviewDataCacheImpl(
             isModified = isModified,
             percentage = percentage,
             timestamp = timestamp,
-            duration = duration,
-            originalPsId = (profile as? ProfileSealed.EPS)?.value?.originalPsId
+            duration = duration
         )
     }
 
@@ -773,12 +801,15 @@ class OverviewDataCacheImpl(
         }
         // Pull timing from the active TB row for expiry detection on ticks. Extended boluses
         // converted to TBR (EB-as-TB) won't have a TB row; state is still correct but the
-        // ViewModel won't auto-refresh on expiry — the next TB/EB DB event catches it.
+        // ViewModel won't auto-refresh on expiry — the next TB DB event or BG catches it.
         val activeTb = if (state != TbrState.NONE) persistenceLayer.getTemporaryBasalActiveAt(now) else null
         _tbrFlow.value = TbrDisplayData(
             state = state,
             timestamp = activeTb?.timestamp ?: 0L,
-            duration = activeTb?.duration ?: 0L
+            duration = activeTb?.duration ?: 0L,
+            // From the actual rate and the profile basal, so it is the same for pumps that set a TBR
+            // in % and in U/h
+            percent = if (state != TbrState.NONE && basalData.basal > 0.0) (basalData.tempBasalAbsolute / basalData.basal * 100).roundToInt() else null
         )
     }
 
@@ -791,15 +822,15 @@ class OverviewDataCacheImpl(
     }
 
     override fun updateBgReadings(data: List<BgDataPoint>) {
-        _bgReadingsFlow.value = data
+        _bgReadingsFlow.value = data.finiteBg("BG readings")
     }
 
     override fun updateBucketedData(data: List<BgDataPoint>) {
-        _bucketedDataFlow.value = data
+        _bucketedDataFlow.value = data.finiteBg("bucketed BG")
     }
 
     override fun updatePredictions(data: List<BgDataPoint>) {
-        _predictionsFlow.value = data
+        _predictionsFlow.value = data.finiteBg("BG predictions")
     }
 
     override fun updateBgInfo(data: BgInfoData?) {
@@ -807,47 +838,50 @@ class OverviewDataCacheImpl(
     }
 
     override fun updateIobGraph(data: IobGraphData) {
-        _iobGraphFlow.value = data
+        _iobGraphFlow.value = IobGraphData(iob = data.iob.finite("IOB"), predictions = data.predictions.finite("IOB predictions"))
     }
 
     override fun updateAbsIobGraph(data: AbsIobGraphData) {
-        _absIobGraphFlow.value = data
+        _absIobGraphFlow.value = AbsIobGraphData(absIob = data.absIob.finite("absolute IOB"))
     }
 
     override fun updateCobGraph(data: CobGraphData) {
-        _cobGraphFlow.value = data
+        _cobGraphFlow.value = CobGraphData(
+            cob = data.cob.finite("COB"),
+            failOverPoints = nonFinite.drop("COB failover", data.failOverPoints, { it.timestamp }, { it.cobValue })
+        )
     }
 
     override fun updateActivityGraph(data: ActivityGraphData) {
-        _activityGraphFlow.value = data
+        _activityGraphFlow.value = ActivityGraphData(activity = data.activity.finite("activity"), activityPrediction = data.activityPrediction.finite("activity prediction"))
     }
 
     override fun updateBgiGraph(data: BgiGraphData) {
-        _bgiGraphFlow.value = data
+        _bgiGraphFlow.value = BgiGraphData(bgi = data.bgi.finite("BGI"), bgiPrediction = data.bgiPrediction.finite("BGI prediction"))
     }
 
     override fun updateDeviationsGraph(data: DeviationsGraphData) {
-        _deviationsGraphFlow.value = data
+        _deviationsGraphFlow.value = DeviationsGraphData(deviations = nonFinite.drop("deviations", data.deviations, { it.timestamp }, { it.value }))
     }
 
     override fun updateRatioGraph(data: RatioGraphData) {
-        _ratioGraphFlow.value = data
+        _ratioGraphFlow.value = RatioGraphData(ratio = data.ratio.finite("sensitivity ratio"))
     }
 
     override fun updateDevSlopeGraph(data: DevSlopeGraphData) {
-        _devSlopeGraphFlow.value = data
+        _devSlopeGraphFlow.value = DevSlopeGraphData(dsMax = data.dsMax.finite("deviation slope max"), dsMin = data.dsMin.finite("deviation slope min"))
     }
 
     override fun updateVarSensGraph(data: VarSensGraphData) {
-        _varSensGraphFlow.value = data
+        _varSensGraphFlow.value = VarSensGraphData(varSens = data.varSens.finite("variable sensitivity"))
     }
 
     override fun updateHeartRateGraph(data: HeartRateGraphData) {
-        _heartRateGraphFlow.value = data
+        _heartRateGraphFlow.value = HeartRateGraphData(segments = data.segments.map { it.finite("heart rate") }.filter { it.isNotEmpty() })
     }
 
     override fun updateStepsGraph(data: StepsGraphData) {
-        _stepsGraphFlow.value = data
+        _stepsGraphFlow.value = StepsGraphData(steps = data.steps.finite("steps"))
     }
 
     // =========================================================================
@@ -969,12 +1003,13 @@ class OverviewDataCacheImpl(
                 )
             }
 
+        // Extended boluses are drawn at their amount, the rate is only in the label
         _treatmentGraphFlow.value = TreatmentGraphData(
-            boluses = bolusPoints,
-            carbs = carbsPoints,
-            extendedBoluses = extendedBolusPoints,
-            therapyEvents = therapyEventPoints,
-            calibrations = calibrationPoints
+            boluses = nonFinite.drop("boluses", bolusPoints, { it.timestamp }, { it.amount }),
+            carbs = nonFinite.drop("carbs", carbsPoints, { it.timestamp }, { it.amount }),
+            extendedBoluses = nonFinite.drop("extended boluses", extendedBolusPoints, { it.timestamp }, { it.amount }),
+            therapyEvents = nonFinite.drop("therapy event glucose", therapyEventPoints, { it.timestamp }, { it.glucoseUserUnits }),
+            calibrations = nonFinite.drop("calibrations", calibrationPoints, { it.timestamp }, { it.fingerstickUserUnits })
         )
     }
 
@@ -1001,7 +1036,7 @@ class OverviewDataCacheImpl(
             }
     }
 
-    private suspend fun rebuildRunningModeGraph() = runningModeRebuildMutex.withLock {
+    private suspend fun rebuildRunningModeGraph(): Unit = runningModeRebuildMutex.withLock {
         val (fromTime, toTime) = graphTimeRange() ?: return
         val endTime = graphEndTime(toTime)
 
@@ -1032,7 +1067,7 @@ class OverviewDataCacheImpl(
         _runningModeGraphFlow.value = RunningModeGraphData(segments = mergeRunningModeSegments(samples, endTime))
     }
 
-    private suspend fun rebuildTargetLine() = targetLineRebuildMutex.withLock {
+    private suspend fun rebuildTargetLine(): Unit = targetLineRebuildMutex.withLock {
         val (fromTime, toTime) = graphTimeRange() ?: return
         val profile = profileFunction.getProfile() ?: return
         val endTime = graphEndTime(toTime)
@@ -1047,7 +1082,7 @@ class OverviewDataCacheImpl(
         // The same step line the watch gets (DataHandlerMobile.sendTreatments)
         val targets = buildTargetLine(fromTime, endTime, temporaryTargets, profile::targetMiddleMgdl) { profileUtil.fromMgdlToUnits(it) }
 
-        _targetLineFlow.value = TargetLineData(targets)
+        _targetLineFlow.value = TargetLineData(targets.finite("target line"))
     }
 
     /**
@@ -1067,7 +1102,7 @@ class OverviewDataCacheImpl(
      * the freshest range always wins. Reading the range before taking the lock would leave the bug
      * in place.
      */
-    private suspend fun rebuildBasalGraph() = basalRebuildMutex.withLock {
+    private suspend fun rebuildBasalGraph(): Unit = basalRebuildMutex.withLock {
         val (fromTime, toTime) = graphTimeRange() ?: return
         val endTime = graphEndTime(toTime)
         val profileBasal = mutableListOf<GraphDataPoint>()
@@ -1125,7 +1160,12 @@ class OverviewDataCacheImpl(
         if (lastProfileBasal >= 0.0) profileBasal.add(GraphDataPoint(endTime, lastProfileBasal))
         if (lastActualBasal >= 0.0) actualBasal.add(GraphDataPoint(endTime, lastActualBasal))
 
-        _basalGraphFlow.value = BasalGraphData(profileBasal, actualBasal, maxBasal)
+        val finiteProfileBasal = profileBasal.finite("profile basal")
+        val finiteActualBasal = actualBasal.finite("actual basal")
+        // max() passes a NaN on, so a single bad rate would have made maxBasal NaN as well. Every rate
+        // is in one of the two lists (a point is added at each change), so this is the same maximum.
+        val finiteMaxBasal = if (maxBasal.isFinite()) maxBasal else (finiteProfileBasal + finiteActualBasal).maxOfOrNull { it.value }?.coerceAtLeast(0.0) ?: 0.0
+        _basalGraphFlow.value = BasalGraphData(finiteProfileBasal, finiteActualBasal, finiteMaxBasal)
 
         // Everything needed to see a short line for what it is, without a second run. The last
         // point of each series is the end the user actually sees, so comparing it against `now`
@@ -1152,11 +1192,11 @@ class OverviewDataCacheImpl(
         val pumpItem = processedDeviceStatusData.pumpData?.let { pumpData ->
             val level = when {
                 pumpData.clock + URGENT_CLOCK_MINUTES * 60 * 1000L < now                          -> AapsClientLevel.URGENT
-                pumpData.reservoir < URGENT_RESERVOIR                                             -> AapsClientLevel.URGENT
+                pumpData.reservoir.let { it != null && it < URGENT_RESERVOIR }                  -> AapsClientLevel.URGENT
                 pumpData.isPercent && pumpData.percent < URGENT_BATTERY_PERCENT                   -> AapsClientLevel.URGENT
                 !pumpData.isPercent && pumpData.voltage > 0 && pumpData.voltage < URGENT_BATTERY_VOLTAGE -> AapsClientLevel.URGENT
                 pumpData.clock + WARN_CLOCK_MINUTES * 60 * 1000L < now                            -> AapsClientLevel.WARN
-                pumpData.reservoir < WARN_RESERVOIR                                               -> AapsClientLevel.WARN
+                pumpData.reservoir.let { it != null && it < WARN_RESERVOIR }                    -> AapsClientLevel.WARN
                 pumpData.isPercent && pumpData.percent < WARN_BATTERY_PERCENT                     -> AapsClientLevel.WARN
                 !pumpData.isPercent && pumpData.voltage > 0 && pumpData.voltage < WARN_BATTERY_VOLTAGE -> AapsClientLevel.WARN
                 else                                                                              -> AapsClientLevel.INFO
@@ -1210,10 +1250,12 @@ class OverviewDataCacheImpl(
             )
         } else null
 
-        val uploaderItem = if (processedDeviceStatusData.uploaderMap.isNotEmpty()) {
+        // Only the phones that still report: a phone switched off kept its last battery level (#5547)
+        val uploaders = processedDeviceStatusData.activeUploaders
+        val uploaderItem = if (uploaders.isNotEmpty()) {
             var minBattery = 100
             var isCharging = false
-            for ((_, uploader) in processedDeviceStatusData.uploaderMap) {
+            for ((_, uploader) in uploaders) {
                 if (uploader.battery <= minBattery) {
                     minBattery = uploader.battery
                     isCharging = uploader.isCharging == true
@@ -1222,7 +1264,7 @@ class OverviewDataCacheImpl(
             // Match original format: "ᴪ 93%" or "93%"
             val minBatteryText = rh.gs(CoreUiStrings.units_format_percent, minBattery)
             val value = if (isCharging) rh.gs(CoreUiStrings.value_with_unit, "⚡", minBatteryText) else minBatteryText
-            val dialogText = processedDeviceStatusData.uploaderMap.entries.joinToString("\n") { (device, uploader) ->
+            val dialogText = uploaders.entries.joinToString("\n") { (device, uploader) ->
                 val line = rh.gs(InterfacesStrings.confirmation_line, device, rh.gs(CoreUiStrings.units_format_percent, uploader.battery))
                 if (uploader.isCharging == true) rh.gs(CoreUiStrings.value_with_unit, line, "⚡") else line
             }
@@ -1241,7 +1283,7 @@ class OverviewDataCacheImpl(
     private suspend fun rebuildHeartRateGraph() {
         val (fromTime, toTime) = graphTimeRange() ?: return
         val heartRates = persistenceLayer.getHeartRatesFromTimeToTime(fromTime, toTime).filter { it.isValid }
-        _heartRateGraphFlow.value = HeartRateGraphData(heartRateSegments(heartRates))
+        updateHeartRateGraph(HeartRateGraphData(heartRateSegments(heartRates)))
     }
 
     private suspend fun rebuildStepsGraph() {
@@ -1252,7 +1294,7 @@ class OverviewDataCacheImpl(
             .distinctBy { it.timestamp }
             // Plot at the start of the 5 minutes steps5min counts: SC.timestamp is their end
             .map { sc -> GraphDataPoint(timestamp = sc.timestamp - T.mins(5).msecs(), value = sc.steps5min.toDouble()) }
-        _stepsGraphFlow.value = StepsGraphData(steps)
+        updateStepsGraph(StepsGraphData(steps))
     }
 
     override fun reset() {

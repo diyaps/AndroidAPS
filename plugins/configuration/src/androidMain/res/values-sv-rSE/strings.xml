@@ -4,9 +4,9 @@
     <string name="setupwizard_units_prompt">Välj enheter du vill visa värden i</string>
     <string name="next_button">Nästa</string>
     <string name="previous_button">Föregående</string>
-    <string name="setupwizard_finish">Avsluta</string>
+    <string name="setupwizard_finish">Slutför</string>
     <string name="welcome">Välkommen</string>
-    <string name="welcometosetupwizard">Välkommen till installationsguiden! Den kommer att hjälpa dig genom installationsprocessen\n</string>
+    <string name="welcometosetupwizard">Välkommen till installationsguiden. Den hjälper dig genom installationen.</string>
     <string name="end_user_license_agreement">Licensavtal för slutanvändare</string>
     <string name="end_user_license_agreement_text">FÅR INTE ANVÄNDAS FÖR ATT FATTA MEDICINSKA BESLUT. DET FINNS INGEN GARANTI FÖR PROGRAMMET I DEN UTSTRÄCKNING SOM TILLÅTS AV GÄLLANDE LAG. FÖRUTOM NÄR ANNAT ANGES SKRIFTLIGEN LEVERERAS PROGRAMMET I BEFINTLIGT SKICK UTAN GARANTIER AV NÅGOT SLAG, VARKEN UTTRYCKTA ELLER UNDERFÖRSTÅDDA, INKLUSIVE MEN INTE BEGRÄNSAT TILL SÄLJBARHET OCH LÄMPLIGHET FÖR ETT VISST ÄNDAMÅL. HELA RISKEN VAD GÄLLER KVALITET OCH PRESTANDA AV PROGRAMMET ÅLIGGER ANVÄNDAREN. OM PROGRAMMET VISAR SIG VARA DEFEKT STÅR ANVÄNDAREN FÖR HELA KOSTNADEN FÖR ALL NÖDVÄNDIG SERVICE, REPARATION ELLER KORRIGERING.</string>
     <string name="end_user_license_agreement_i_understand">JAG FÖRSTÅR OCH GODKÄNNER</string>
@@ -37,14 +37,12 @@
     <string name="setupwizard_permissions_info">AAPS behöver åtkomst till lagring och behörigheter för att fungera korrekt. Vänligen bevilja de nödvändiga behörigheterna nedan.</string>
     <string name="setupwizard_pump_riley_link_status">RileyLink-status:</string>
     <string name="setupwizard_client_control_title">Klientkontroll</string>
-    <string name="setupwizard_client_control_info">Parkoppla klientenheter så att de kan skicka signerade kommandon till denna huvudenhet via Nightscout. Detta är det nya rekommenderade sättet att styra AAPS på distans.</string>
-    <string name="setupwizard_ns_receive_info">Att acceptera behandlingar och data direkt från Nightscout (mindre säkert sätt) är nu avstängt som standard. Öppna inställningarna nedan endast om du fortfarande behöver det. Nödvändigt om du behöver ange data via NS eller tredjepartsappar.</string>
-    <string name="setupwizard_open_ns_receive_settings">Godkännande av Nightscout-data</string>
+    <string name="setupwizard_client_control_info">Parkoppla klientenheter så att de kan skicka signerade kommandon till den här huvudenheten via Nightscout. Detta är det rekommenderade sättet att fjärrstyra AAPS. Klientkontroll är avstängd tills du slår på den i Auktoriserade klienter.</string>
+    <string name="setupwizard_master_ns_info">Den här telefonen tar bara emot ändringar från andra telefoner genom klientkontroll. Den tar inte emot behandlingar, tillfälliga målvärden, profilbyten, ändringar av körläge eller borttagningar som görs i Nightscout, till exempel på webbplatsen eller i andra appar. SMS-kommandon påverkas inte.\n\nDen här telefonen laddar upp alla sina data till Nightscout. Om den får sitt BG från Nightscout fortsätter den att hämta BG därifrån.\n\nFör att läsa in historiken på en ny telefon använder du Full synkronisering i NSClient.</string>
     <string name="setupwizard_pair_with_master_info">Parkoppla denna klient med din AAPS-huvudenhet så att den kan skicka kommandon över en säker kanal. När parkopplingen är klar är installationen klar.</string>
     <string name="setupwizard_setup_from_master_title">Ställ in från huvudenheten</string>
     <string name="setupwizard_setup_from_master_info">Öppna Auktoriserade klienter på huvudenheten och lägg till den här telefonen med hjälp av en QR-kod. När koden skannas konfigureras Nightscout med en egen token, och telefonen kan samtidigt parkopplas. När koden har skannats är konfigurationen klar. Om du inte har någon QR-kod kan du hoppa över detta steg och konfigurera Nightscout själv.</string>
     <string name="setupwizard_scan_master_qr">Skanna QR-kod</string>
-    <string name="setupwizard_pairing_ws_warning">WebSocket-anslutning till Nightscout krävs för att parkoppla. Gå tillbaka till föregående steg och aktivera det först.</string>
     <string name="setupwizard_pairing_status_master">Parkopplade klienter: %1$d</string>
     <string name="setupwizard_pairing_status_master_none">Inga klienter parkopplade ännu</string>
     <string name="setupwizard_pairing_status_client_paired">Parkopplad med en huvudenhet</string>
@@ -57,7 +55,7 @@
     <string name="configbuilder_pump_description">Vilken pump vill du använda med AAPS?</string>
     <string name="configbuilder_aps_description">Vilken APS-algoritm ska justera behandlingen?</string>
     <string name="configbuilder_sync_description">Insticksprogram för datauppladdning, synkronisering och kommunikation.</string>
-    <string name="configbuilder_bgsource_description">Var ska AAPS få sitt data ifrån?</string>
+    <string name="configbuilder_bgsource_description">Varifrån ska AAPS hämta sina data?</string>
     <string name="configbuilder_sensitivity_description">Vilken algoritm vill du använda för känslighetsavkänning?</string>
     <string name="allow_hardware_pump_text">Varning: Om du aktiverar och ansluter en pump kommer AAPS skriva över pumpens basalprofil med den aktiva profilen i AAPS. Se till att ha rätt inställningar i appen innan du ansluter. Om du är osäker, tryck på Avbryt och anslut pumpen på nytt vid ett senare tillfälle.</string>
     <string name="nsclient_version_does_not_match">AAPSClient-versionen matchar inte AAPS-versionen. Uppdatera.</string>

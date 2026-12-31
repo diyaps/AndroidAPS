@@ -1,6 +1,7 @@
 package app.aaps.ui.widget.glance
 
 import android.content.Context
+import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
@@ -24,7 +25,10 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.unit.ColorProvider
 import app.aaps.core.interfaces.configuration.awaitInitialized
 
-/** Home screen widget with the overview BG circle, rendered for each widget size ([SizeMode.Exact]). */
+/**
+ * Home screen widget with the overview BG circle and the running mode in its ring, rendered for each widget size
+ * ([SizeMode.Exact]).
+ */
 class GlucoseCircleGlanceWidget : GlanceAppWidget() {
 
     override val sizeMode: SizeMode = SizeMode.Exact
@@ -39,7 +43,8 @@ class GlucoseCircleGlanceWidget : GlanceAppWidget() {
         }
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         val state = deps.widgetStateLoader.loadState(appWidgetId)
-        provideContent { GlucoseCircleContent(state) }
+        val launchIntent = widgetLaunchIntent(context)
+        provideContent { GlucoseCircleContent(state, launchIntent) }
     }
 
     private companion object {
@@ -49,24 +54,14 @@ class GlucoseCircleGlanceWidget : GlanceAppWidget() {
 }
 
 @Composable
-private fun GlucoseCircleContent(state: WidgetRenderState) {
+private fun GlucoseCircleContent(state: WidgetRenderState, launchIntent: Intent?) {
     val context = LocalContext.current
-    val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
     val size = LocalSize.current
     val density = context.resources.displayMetrics.density
     val sidePx = (minOf(size.width.value, size.height.value) * density).toInt().coerceAtLeast(1)
-    val input = GlucoseCircleInput(
-        bgText = state.bgText,
-        bgColor = state.bgColor,
-        strikeThrough = state.strikeThrough,
-        trendArrow = state.trendArrow,
-        hasBg = state.arrowResId != null,
-        deltaText = state.deltaText,
-        timeAgoText = state.timeAgoText
-    )
+    val input = state.glucoseCircleInput()
     val bitmap = remember(input, sidePx) { GlucoseCircleBitmapRenderer().render(sidePx, input) }
-    // The bitmap has no text for screen readers.
-    val description = listOfNotNull(state.bgSpoken, state.arrowDescription, state.deltaText, state.timeAgoText).joinToString(", ")
+    val description = state.glucoseCircleDescription()
 
     val rootModifier = GlanceModifier
         .fillMaxSize()
@@ -81,3 +76,20 @@ private fun GlucoseCircleContent(state: WidgetRenderState) {
         )
     }
 }
+
+/** What [GlucoseCircleBitmapRenderer] draws: BG in its ring with the running mode. Also the AAPS widget's circle. */
+internal fun WidgetRenderState.glucoseCircleInput(): GlucoseCircleInput = GlucoseCircleInput(
+    bgText = bgText,
+    bgColor = bgColor,
+    strikeThrough = strikeThrough,
+    trendArrow = trendArrow,
+    hasBg = arrowResId != null,
+    deltaText = deltaText,
+    timeAgoText = timeAgoText,
+    runningMode = runningMode,
+    smbState = smbState
+)
+
+/** The bitmap has no text for screen readers. BG first, then the mode, as in the overview. */
+internal fun WidgetRenderState.glucoseCircleDescription(): String =
+    listOfNotNull(bgSpoken, arrowDescription, deltaText, timeAgoText, runningModeSpoken).joinToString(", ")

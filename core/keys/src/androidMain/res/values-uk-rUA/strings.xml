@@ -6,7 +6,7 @@
     <string name="pref_summary_insulin_concentration">Увімкнути підтримку різних концентрацій інсуліну (U50, U200 тощо)</string>
     <!-- Overview preferences -->
     <string name="pref_title_keep_screen_on">Не вимикати екран</string>
-    <string name="pref_summary_keep_screen_on">Не дає Android вимикати екран. Це витрачає багато енергії, коли телефон не підключено до зарядки.</string>
+    <string name="pref_summary_keep_screen_on">Не дає Android вимикати екран. Це витрачає багато енергії, коли телефон не підключено до розетки.</string>
     <string name="pref_title_show_treatment_button">Показувати кнопку терапії</string>
     <string name="pref_title_show_wizard_button">Показувати кнопку калькулятора</string>
     <string name="pref_title_show_insulin_button">Показувати кнопку інсуліну</string>
@@ -34,7 +34,6 @@
     <string name="pref_title_alert_override_dnd">Ігнорувати режим «Не турбувати»</string>
     <string name="pref_summary_alert_override_dnd">Увімкнено: сигнали лунають, навіть коли телефон у беззвучному режимі або в режимі «Не турбувати». Вимкнено: тоді сигнали не лунають. У режимі «Не турбувати» вони лише вібрують.</string>
     <!-- BG Source preferences -->
-    <string name="pref_title_bg_source_upload_to_ns">Вивантажувати дані ГК в NS</string>
     <string name="pref_title_bg_source_create_sensor_change">Записувати заміну сенсора</string>
     <string name="pref_summary_bg_source_create_sensor_change">Створювати подію терапії «Заміна сенсора», коли сенсор встановлено.</string>
     <!-- APS preferences -->
@@ -89,29 +88,7 @@
     <string name="pref_title_sms_allow_remote_commands">Дозволити віддалені команди через SMS</string>
     <string name="pref_title_sms_report_pump_unreachable">Повідомляти через SMS про недоступну помпу</string>
     <string name="pref_summary_sms_report_pump_unreachable">Надсилати SMS-сповіщення, коли помпа стає недоступною.</string>
-    <!-- Virtual pump preferences -->
-    <string name="pref_title_virtual_pump_status_upload">Вивантажувати статус помпи в NS</string>
     <!-- NS Client preferences -->
-    <string name="pref_title_ns_upload_data">Вивантажувати дані в NS</string>
-    <string name="pref_summary_ns_upload_data">Вивантажувати в Nightscout терапію, тимчасові базали та інші дані.</string>
-    <string name="pref_title_ns_receive_cgm">Отримувати дані CGM з NS</string>
-    <string name="pref_summary_ns_receive_cgm">Приймати показники CGM з Nightscout.</string>
-    <string name="pref_title_ns_receive_profile_store">Отримувати сховище профілів з NS</string>
-    <string name="pref_summary_ns_receive_profile_store">Приймати оновлення сховища профілів з Nightscout.</string>
-    <string name="pref_title_ns_receive_temp_target">Отримувати тимчасові цілі з NS</string>
-    <string name="pref_summary_ns_receive_temp_target">Приймати зміни тимчасових цілей з Nightscout.</string>
-    <string name="pref_title_ns_receive_profile_switch">Отримувати перемикання профілю з NS</string>
-    <string name="pref_summary_ns_receive_profile_switch">Приймати перемикання профілю з Nightscout.</string>
-    <string name="pref_title_ns_receive_insulin">Отримувати інсулін з NS</string>
-    <string name="pref_summary_ns_receive_insulin">Приймати записи інсуліну з Nightscout.</string>
-    <string name="pref_title_ns_receive_carbs">Отримувати вуглеводи з NS</string>
-    <string name="pref_summary_ns_receive_carbs">Приймати записи вуглеводів з Nightscout.</string>
-    <string name="pref_title_ns_receive_therapy_event">Отримувати події терапії з NS</string>
-    <string name="pref_summary_ns_receive_therapy_event">Приймати події терапії з Nightscout.</string>
-    <string name="pref_title_ns_receive_running_mode">Отримувати робочий режим з NS</string>
-    <string name="pref_summary_ns_receive_running_mode">Приймати зміни робочого режиму з Nightscout.</string>
-    <string name="pref_title_ns_receive_tbr_eb">Отримувати TBR/EB з NS</string>
-    <string name="pref_summary_ns_receive_tbr_eb">Приймати тимчасові базали та подовжені болюси з Nightscout.</string>
     <string name="pref_title_ns_notifications_from_alarms">Сигнали NS</string>
     <string name="pref_title_ns_notifications_from_announcements">Оголошення NS</string>
     <string name="pref_title_ns_use_cellular">Використовувати мобільні дані</string>
@@ -123,10 +100,8 @@
     <string name="pref_title_ns_create_announcements_from_errors">Створювати оголошення з помилок</string>
     <string name="pref_title_ns_create_announcements_from_carbs_req">Створювати оголошення з потреби у вуглеводах</string>
     <string name="pref_title_ns_slow_sync">Повільна синхронізація</string>
-    <string name="pref_title_ns_use_ws">Використовувати websockets</string>
-    <string name="pref_summary_ns_use_ws">Використовувати websockets для зв’язку з Nightscout у реальному часі.</string>
     <string name="pref_title_ns_allow_client_control">Дозволити керування з клієнтів</string>
-    <string name="pref_summary_ns_allow_client_control">Дозволити спареним клієнтським пристроям надсилати підписані команди (наприклад, запуск/зупинка сцен) через Nightscout. Це також вмикає захищений режим: зміни, зроблені безпосередньо в Nightscout, більше не приймаються.</string>
+    <string name="pref_summary_ns_allow_client_control">Дозволити спареним клієнтам надсилати підписані команди через Nightscout. Вимкніть, щоб зупинити їх, не видаляючи. Поки цей параметр увімкнено, телефон тримає відкритим з’єднання WebSocket з Nightscout і витрачає більше батареї.</string>
     <!-- OpenHumans preferences -->
     <string name="pref_title_openhumans_wifi_only">Лише WiFi</string>
     <string name="pref_title_openhumans_charging_only">Лише під час заряджання</string>
@@ -148,6 +123,7 @@
     <string name="pref_title_wear_pushed_watchface">Циферблат, встановлений на годиннику</string>
     <string name="wear_pushed_watchface_wfs" comment="Entry of a list setting: the built-in watchface made of AAPS complications">Циферблат з віджетами</string>
     <string name="wear_pushed_watchface_cwf" comment="Entry of a list setting: the watchface loaded from a custom watchface zip file">Власний циферблат</string>
+    <string name="wear_pushed_watchface_overview" comment="Entry of a list setting: the built-in simple watchface that looks like the AAPS overview, with the BG circle, IOB and COB">Циферблат «Огляд»</string>
     <string name="pref_title_wear_notify_on_smb">Сповіщати про SMB</string>
     <string name="pref_summary_wear_notify_on_smb">Надсилати сповіщення на годинник, коли введено SMB.</string>
     <string name="pref_title_wear_broadcast_data">Надсилати дані на годинник</string>
@@ -177,7 +153,7 @@
     <string name="pref_title_bolus_percentage">Відсоток болюсу</string>
     <string name="deliverpartofboluswizard">Застосувати це значення до корекції на ГК і вуглеводи в результаті калькулятора болюса</string>
     <string name="pref_title_reset_bolus_percentage_time">Час скидання відсотка болюсу</string>
-    <string name="deliver_part_of_boluswizard_reset_time">Вводити повний болюс (100%), якщо дані про глюкозу старші ніж</string>
+    <string name="deliver_part_of_boluswizard_reset_time">Вводити повний болюс (100%), якщо значення ГК старіше ніж</string>
     <!-- IntKey: Protection preferences -->
     <string name="pref_title_protection_timeout">Тайм-аут захисту</string>
     <string name="pref_title_protection_type_application">Рівень 0: Захист застосунку</string>
@@ -240,33 +216,7 @@
     <string name="pref_title_units">Одиниці</string>
     <!-- Formatted unit strings with value only -->
     <!-- Formatted unit strings with value and range -->
-    <string name="pref_title_language">Мова</string>
     <string name="lang_default">Як у системі</string>
-    <string name="lang_en">Англійська</string>
-    <string name="lang_af">Африкаанс</string>
-    <string name="lang_bg">Болгарська</string>
-    <string name="lang_cs">Чеська</string>
-    <string name="lang_de">Німецька</string>
-    <string name="lang_dk">Данська</string>
-    <string name="lang_fr">Французька</string>
-    <string name="lang_nl">Нідерландська</string>
-    <string name="lang_es">Іспанська</string>
-    <string name="lang_el">Грецька</string>
-    <string name="lang_ga">Ірландська</string>
-    <string name="lang_it">Італійська</string>
-    <string name="lang_ko">Корейська</string>
-    <string name="lang_lt">Литовська</string>
-    <string name="lang_nb">Норвезька</string>
-    <string name="lang_pl">Польська</string>
-    <string name="lang_pt">Португальська</string>
-    <string name="lang_pt_br">Португальська (Бразилія)</string>
-    <string name="lang_ro">Румунська</string>
-    <string name="lang_ru">Російська</string>
-    <string name="lang_sk">Словацька</string>
-    <string name="lang_sv">Шведська</string>
-    <string name="lang_tr">Турецька</string>
-    <string name="lang_zh_tw">Китайська (традиційна)</string>
-    <string name="lang_zh_cn">Китайська (спрощена)</string>
     <string name="pref_title_patient_name">Назва екземпляра</string>
     <string name="pref_summary_patient_name">Ім’я людини, яка користується цим телефоном. Воно відрізняє цей екземпляр AAPS у звітах і синхронізації.</string>
     <!-- StringKey: Directory preferences -->
@@ -299,7 +249,7 @@
     <string name="smscommunicator_allowednumbers">Дозволені номери телефонів</string>
     <string name="smscommunicator_allowednumbers_summary">+XXXXXXXXXX;+YYYYYYYYYY</string>
     <string name="smscommunicator_otp_pin">Додатковий обов’язковий PIN у кінці токена</string>
-    <string name="smscommunicator_otp_pin_summary">Додаткові цифри, які необхідно запам’ятати та додавати в кінці кожного згенерованого одноразового пароля</string>
+    <string name="smscommunicator_otp_pin_summary">Додаткові цифри, які треба запам’ятати й додавати в кінці кожного згенерованого одноразового пароля</string>
     <!-- StringKey: Virtual pump preferences -->
     <string name="pref_title_virtual_pump_type">Тип помпи</string>
     <!-- StringKey: NS Client preferences -->
@@ -322,15 +272,16 @@
     <string name="pref_title_fill_button_3">Кнопка заповнення 3</string>
     <!-- DoubleKey: Safety preferences -->
     <string name="pref_title_max_bolus">Максимальний болюс</string>
+    <string name="treatmentssafety_maxbolus_summary">Вибраний «Вік пацієнта» обмежує це значення. Більше значення тут нічого не змінить.</string>
     <!-- DoubleKey: APS preferences -->
     <string name="pref_title_max_basal">Максимальна швидкість базалу</string>
-    <string name="openapsma_max_basal_summary">Це значення називається max basal у контексті OpenAPS</string>
+    <string name="openapsma_max_basal_summary">У контексті OpenAPS це значення називається max basal\nВибраний «Вік пацієнта» обмежує це значення. Більше значення тут нічого не змінить.</string>
     <string name="pref_title_smb_max_iob">Макс. IOB для SMB</string>
-    <string name="openapssmb_max_iob_summary">У контексті OpenAPS це значення називається Max IOB\nOpenAPS не додаватиме інсулін, якщо поточний IOB більший за це значення. Значення також залежить від типу пацієнта.</string>
+    <string name="openapssmb_max_iob_summary">У контексті OpenAPS це значення називається Max IOB\nOpenAPS не додаватиме інсулін, якщо поточний IOB більший за це значення.\nВибраний «Вік пацієнта» обмежує це значення. Більше значення тут нічого не змінить.</string>
     <string name="pref_title_ama_max_iob">Макс. IOB для AMA</string>
-    <string name="openapsma_max_iob_summary">У контексті OpenAPS це значення називається Max IOB\nЦе максимальна кількість інсуліну в [Од], яку APS може ввести за один раз. Значення також залежить від типу пацієнта.</string>
+    <string name="openapsma_max_iob_summary">У контексті OpenAPS це значення називається Max IOB\nЦе максимальна кількість інсуліну в [Од], яку APS може ввести за один раз.\nВибраний «Вік пацієнта» обмежує це значення. Більше значення тут нічого не змінить.</string>
     <string name="pref_title_max_daily_multiplier">Безпечний множник макс. добового базалу</string>
-    <string name="openapsama_max_daily_safety_multiplier_summary">Значення за замовчуванням: 3. Це ключове обмеження безпеки OpenAPS. Воно обмежує ваш базал до 3x вашої найбільшої базальної швидкості. Імовірно, вам не потрібно це змінювати, але знайте, що саме це мається на увазі під правилом «3x максимальний добовий; 4x поточний».</string>
+    <string name="openapsama_max_daily_safety_multiplier_summary">Значення за замовчуванням: 3. Це ключове обмеження безпеки OpenAPS. Воно обмежує ваш базал до 3x вашої найбільшої базальної швидкості. Імовірно, вам не потрібно це змінювати, але знайте, що саме це мається на увазі під правилом «3x максимальний добовий; 4x поточний» для обмежень безпеки.</string>
     <string name="pref_title_current_basal_multiplier">Безпечний множник поточного базалу</string>
     <string name="openapsama_current_basal_safety_multiplier_summary">Значення за замовчуванням: 4. Це друга половина ключових обмежень безпеки OpenAPS, друга частина правила «3x максимальний добовий; 4x поточний». Ваш базал, незалежно від максимального базалу, встановленого на помпі, не може бути вищим за це число, помножене на поточний рівень базалу. Це захищає людей від небезпечних значень, якщо вони встановлять надто високий максимальний базал, ще не розуміючи, як працює алгоритм. За замовчуванням 4x; більшості людей ніколи не потрібно це змінювати. Якщо вам здається, що ви «впираєтеся» в це обмеження, скоріше потрібно змінити інші налаштування.</string>
     <string name="pref_title_bolus_snooze_divisor">Дільник DIA для паузи після болюсу</string>
@@ -341,7 +292,7 @@
     <string name="pref_title_absorption_cutoff">Межа засвоєння</string>
     <string name="absorption_cutoff_summary">Час, після якого вважається, що їжа повністю засвоєна. Решта вуглеводів не враховується.</string>
     <string name="pref_title_absorption_maxtime">Максимальний час засвоєння</string>
-    <string name="absorption_max_time_summary">Час у годинах, протягом якого очікується повне засвоєння всіх вуглеводів з прийому їжі</string>
+    <string name="absorption_max_time_summary">Час у годинах, за який очікується повне засвоєння всіх вуглеводів з прийому їжі</string>
     <string name="pref_title_autosens_min">Autosens мін.</string>
     <string name="openapsama_autosens_min_summary">Значення за замовчуванням: 0.7\nМінімальний коефіцієнт для autosens, що обмежує, наскільки низько може впасти регулювання базальної швидкості, і наскільки можна підвищити ISF та цільовий рівень глюкози.</string>
     <string name="pref_title_autosens_max">Autosens макс.</string>
@@ -365,11 +316,11 @@
     <string name="pref_title_dura_weight">Вага ISF за тривалістю</string>
     <string name="openapsama_dura_ISF_weight_summary">Вага, яка застосовується під час тривалих підвищених плато глюкози, і яка посилює ISF, потенційно збільшуючи доставку інсуліну.\n\nЗначення за замовчуванням 0.0 фактично вимикає цей ефект.</string>
     <string name="pref_title_smb_delivery_ratio">Коефіцієнт подачі SMB</string>
-    <string name="openapsama_smb_delivery_ratio_summary">Значення за замовчуванням: 0.5. Це ще одне ключове обмеження безпеки OpenAPS. Воно визначає, яку частку від усього потрібного інсуліну можна ввести як SMB. Це захищає від небезпечних ситуацій, коли запити SMB надходять одночасно з телефону доглядача. Збільшуйте це експериментальне значення повільно та обережно.</string>
+    <string name="openapsama_smb_delivery_ratio_summary">Значення за замовчуванням: 0,5. Це ще одне ключове обмеження безпеки OpenAPS. Воно визначає, яку частку від усього потрібного інсуліну можна ввести як SMB. Це захищає від небезпечних ситуацій, коли запити SMB одночасно надходять із телефону доглядача. Збільшуйте це експериментальне значення повільно та обережно.</string>
     <string name="pref_title_smb_delivery_ratio_min">Мін. коефіцієнт подачі SMB</string>
-    <string name="openapsama_smb_delivery_ratio_min_summary">Значення за замовчуванням: 0.5. Це нижній кінець лінійно зростаючого співвідношення, а не фіксоване значення вище.</string>
+    <string name="openapsama_smb_delivery_ratio_min_summary">Значення за замовчуванням: 0,5. Це нижня межа лінійно зростаючого коефіцієнта замість фіксованого значення вище.</string>
     <string name="pref_title_smb_delivery_ratio_max">Макс. коефіцієнт подачі SMB</string>
-    <string name="openapsama_smb_delivery_ratio_max_summary">Значення за замовчуванням: 0.5. Це верхній кінець лінійно зростаючого співвідношення, а не фіксоване значення вище.</string>
+    <string name="openapsama_smb_delivery_ratio_max_summary">Значення за замовчуванням: 0,5. Це верхня межа лінійно зростаючого коефіцієнта замість фіксованого значення вище.</string>
     <string name="pref_title_smb_max_range_extension">Макс. розширення діапазону SMB</string>
     <string name="openapsama_smb_max_range_extension_summary">Значення за замовчуванням: 1. Це ще один ключовий обмежувач безпеки OpenAPS і визначає, у скільки разів можна перевищити стандартні 120 хв maxSMB/maxUAM. Збільшуйте обережно.</string>
     <!-- UnitDoubleKey: Overview preferences -->

@@ -16,6 +16,7 @@ import app.aaps.core.interfaces.rx.events.EventPumpStatusChanged
 import app.aaps.core.interfaces.utils.DateUtil
 import app.aaps.core.keys.interfaces.Preferences
 import app.aaps.pump.dana.DanaPump
+import app.aaps.core.interfaces.pump.PumpSuspendSync
 import app.aaps.pump.dana.R
 import app.aaps.pump.dana.keys.DanaBooleanKey
 import app.aaps.pump.danars.encryption.BleEncryption
@@ -142,8 +143,11 @@ open class DanaRSPacketAPSHistoryEvents(
         else intFromBuffMsbLsb(data, 3, 4) * 1000L
 
     /**
-     * Bolus type from the matching STEP_BOLUS_COMMAND record, or null when there is none
-     * (pumps before Dana-i2, or the command was in an earlier history read).
+     * SMB when the matching STEP_BOLUS_COMMAND record says that the algorithm sent the bolus, else null: the type is not
+     * known. The record tells only "algorithm or not", so a normal bolus and a prime look the same in it. With null, a
+     * record that AAPS has stored keeps its type (a prime stays a prime, and adds no IOB), and a new record is stored as
+     * a normal bolus. Also null when there is no such record (pumps before Dana-i2, or the command was in an earlier
+     * history read).
      */
     private fun bolusTypeFromCommand(bolusTime: Long, delivered: Double): BS.Type? =
         stepBolusCommands
@@ -154,7 +158,8 @@ open class DanaRSPacketAPSHistoryEvents(
                 bolusTime - command.timestamp in -STEP_BOLUS_MATCH_MARGIN_MS..longestDelivery && command.amount >= delivered - 0.001
             }
             .minByOrNull { abs(bolusTime - it.timestamp) }
-            ?.let { if (it.algorithm) BS.Type.SMB else BS.Type.NORMAL }
+            ?.takeIf { it.algorithm }
+            ?.let { BS.Type.SMB }
 
     /** Reason names from the Dana-i2 protocol spec, for the log only */
     private fun basalChangeReasonName(reason: Int): String =
@@ -351,17 +356,19 @@ open class DanaRSPacketAPSHistoryEvents(
             }
 
             DanaPump.HistoryEntry.SUSPEND_ON          -> {
+                val newRecord = runBlocking<Boolean?> { PumpSuspendSync.started(pumpSync, datetime, pumpId, danaPump.pumpType(), danaPump.serialNumber) } == true
                 aapsLogger.debug(
                     LTag.PUMPCOMM,
-                    "[$pumpId] EVENT SUSPEND_ON ($recordCode) ${dateUtil.dateAndTimeString(datetime)} ($datetime)"
+                    "[$pumpId] ${if (newRecord) "**NEW** " else ""}EVENT SUSPEND_ON ($recordCode) ${dateUtil.dateAndTimeString(datetime)} ($datetime)"
                 )
                 status = "SUSPEND_ON " + dateUtil.timeString(datetime)
             }
 
             DanaPump.HistoryEntry.SUSPEND_OFF         -> {
+                val newRecord = runBlocking<Boolean?> { PumpSuspendSync.ended(pumpSync, datetime, pumpId, danaPump.pumpType(), danaPump.serialNumber) } == true
                 aapsLogger.debug(
                     LTag.PUMPCOMM,
-                    "[$pumpId] EVENT SUSPEND_OFF ($recordCode) ${dateUtil.dateAndTimeString(datetime)} ($datetime)"
+                    "[$pumpId] ${if (newRecord) "**NEW** " else ""}EVENT SUSPEND_OFF ($recordCode) ${dateUtil.dateAndTimeString(datetime)} ($datetime)"
                 )
                 status = "SUSPEND_OFF " + dateUtil.timeString(datetime)
             }

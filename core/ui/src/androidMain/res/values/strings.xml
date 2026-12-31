@@ -136,7 +136,7 @@
     <string name="insulin_activation_failed_reason" comment="%1$s=localized failure reason, a complete sentence that already ends with its own full stop, so do not add one after the placeholder. Example: The insulin was not switched: The master is offline. Your previous insulin is still in use.">The insulin was not switched: %1$s Your previous insulin is still in use.</string>
     <string name="insulin_activation_unconfirmed">The insulin switch could not be confirmed. Check which insulin is active in your profile before dosing.</string>
     <string name="insulin_not_switched_reason" comment="%1$s=why the switch was refused, a sentence the user reads as it is. Example: The insulin was not switched. Your previous insulin is still in use. (empty line) Basal rate is not compatible with the current pump and cannot be activated.">The insulin was not switched. Your previous insulin is still in use.\n\n%1$s</string>
-    <string name="fill_prime_failed_insulin_not_switched" comment="%1$s=the delivery error message from the failed prime. Shown as one message because the insulin switch was chained to the prime succeeding.">%1$s\n\nThe insulin was also not switched.</string>
+    <string name="fill_prime_failed_insulin_not_switched" comment="%1$s=the delivery error message from the failed prime. Shown as one message because the insulin switch was chained to the prime succeeding.">%1$s\n\nThe insulin was also not switched. If the new insulin is already in the pump, do not connect the pump, and run the insulin change again.</string>
     <string name="active"><![CDATA[<Active>]]></string>
     <string name="date">Date</string>
     <string name="insulin_nickname_label">Insulin nickname</string>
@@ -168,7 +168,7 @@
     <string name="notification">Notification</string>
     <string name="noprofile">No profile loaded from NS yet</string>
     <string name="exists">exists</string>
-    <string name="notexists">not exists</string>
+    <string name="notexists">does not exist</string>
     <string name="glucose">Glucose</string>
     <string name="iob">IOB</string>
     <string name="cob">COB</string>
@@ -196,6 +196,10 @@
     <string name="notconfigured">Not configured</string>
     <string name="loop_suspended_by_dst">Loop suspended by DST</string>
     <string name="required">req</string>
+    <string name="carbs_required_amount" comment="Under the COB value in the overview: the carbs the loop asks you to eat. %1$s=the amount with its unit. Example: 45 g required">%1$s required</string>
+    <string name="carbs_later_amount" comment="In the place of the COB name in the overview: carbs entered for a later time, not counted in COB yet. %1$s=the amount with its unit. Example: 50 g later">%1$s later</string>
+    <string name="cob_slow_absorption" comment="Under the COB value in the overview: carbs absorb slower than AAPS expects, so COB may be too high. Keep it short.">slow absorption</string>
+    <string name="cob_with_future_carbs" comment="COB and the carbs entered for a later time, not counted in COB yet. %1$s=COB with its unit, %2$s=the later carbs with their unit. Example: 16 g (50 g)">%1$s (%2$s)</string>
     <string name="a11y_arrow_triple_down">falling very rapidly</string>
     <string name="a11y_arrow_double_down">falling rapidly</string>
     <string name="a11y_arrow_single_down">falling</string>
@@ -226,11 +230,11 @@
     <string name="pump_wizard_profile_gate_pick">Select the profile to apply on activation.</string>
     <string name="pump_wizard_profile_gate_no_store">No profile defined. Open Profile Management to create one, then start activation again.</string>
     <string name="reset">Reset</string>
-    <string name="profileswitch_ismissing">ProfileSwitch missing. Please do a profile switch or press \"Activate Profile\" in the LocalProfile.</string>
+    <string name="profileswitch_ismissing">Profile switch missing. Please do a profile switch or press \"Activate Profile\" in the LocalProfile.</string>
     <string name="profile">Profile</string>
     <string name="percentage_label">Percentage</string>
     <string name="timeshift_label">Time shift</string>
-    <string name="confirm_remove_multiple_items">Are you sure you want to remove %1$d items</string>
+    <string name="confirm_remove_multiple_items">Are you sure you want to remove %1$d items?</string>
     <string name="remove_not_on_master" comment="Shown on a client when removing records. %1$d = number of records the master does not have. Example: The master does not have 2 of these entries. They are not removed.">The master does not have %1$d of these entries. They are not removed.</string>
     <string name="overview_treatment_label">Treatment</string>
     <string name="copytolocalprofile">Create new profile from this profile?</string>
@@ -268,7 +272,6 @@
     <string name="isf_short">ISF</string>
     <string name="canceling_tbr_failed">Canceling of temporary basal failed</string>
     <string name="canceling_eb_failed">Canceling of extended bolus failed</string>
-    <string name="virtualpump_uploadstatus_title">Upload pump status to NS or Tidepool</string>
     <string name="iob_label">Insulin on Board (IOB)</string>
     <string name="loopstatus_targets">TARGETS:</string>
     <string name="loopstatus_OAPS_result">OAPS RESULT:</string>
@@ -351,9 +354,9 @@
     <string name="careportal_note">Note</string>
     <string name="careportal_question">Question</string>
     <string name="careportal_exercise">Exercise</string>
-    <string name="careportal_announcement_message">Announcement : %1$s</string>
+    <string name="careportal_announcement_message">Announcement: %1$s</string>
     <string name="careportal_note_message">Note : %1$s</string>
-    <string name="careportal_question_message">Question : %1$s</string>
+    <string name="careportal_question_message">Question: %1$s</string>
     <string name="careportal_exercise_message">Exercise : %1$s</string>
     <string name="careportal_pump_site_change_message" comment="Automation action that records a pump site change. %1$s = the note the user entered, may be empty. Example: Pump Site Change : new reservoir">Pump Site Change : %1$s</string>
     <string name="careportal_pump_site_change">Pump Site Change</string>
@@ -397,6 +400,8 @@
     <string name="scene_conflict_active_profile">Active profile switch will be replaced</string>
     <string name="scene_conflict_active_running_mode">Active running mode will be replaced</string>
     <string name="scene_conflict_active_scene">Active scene \"%1$s\" will be ended first</string>
+    <string name="scene_running_refuses_change" comment="%1$s=name of the running scene. A temp target or profile change was asked for while a scene runs. Example: Scene &quot;Sport&quot; is running. Change it in the scene or end the scene first.">Scene \"%1$s\" is running. Change it in the scene or end the scene first.</string>
+    <string name="scene_running_temp_target_not_set" comment="%1$s=name of the running scene. Confirmation line: the temp target of this action is left out, the rest is done. Example: Temp target not set: scene &quot;Sport&quot; is running">Temp target not set: scene \"%1$s\" is running</string>
     <string name="scene_action_tt">Temp target: %1$s</string>
     <string name="scene_action_profile" comment="%1$s=profile name, %2$d=percentage. Example: Profile: Default 150%">Profile: %1$s %2$d%%</string>
     <string name="scene_action_profile_pct_only" comment="%1$d=percentage, used when no specific named profile. Example: Profile: 150%">Profile: %1$d%%</string>
@@ -408,9 +413,6 @@
     <string name="scene_management_desc">Create, edit, and manage scenes</string>
     <string name="scene_start_from_template">Start from template</string>
     <string name="scene_editor_target">Target</string>
-    <string name="scene_editor_tt_preset">TT preset</string>
-    <string name="scene_editor_no_tt_presets">No TT presets configured</string>
-    <string name="scene_editor_select_tt_preset">Select a preset</string>
     <string name="scene_editor_percentage">Percentage</string>
     <string name="scene_editor_profile">Profile</string>
     <string name="scene_editor_keep_current_profile">-- Keep current --</string>
@@ -426,6 +428,17 @@
     <string name="scene_duration_indefinite">Indefinite (manual end)</string>
     <string name="scene_some_actions_failed">Some actions failed</string>
     <string name="scene_no_active">No active scene</string>
+    <string name="scene_change_ends" comment="Label of the new end time of a running scene, in a confirmation line Ends: 15:30">Ends</string>
+    <string name="scene_change_no_end">This scene has no end, so its end cannot be moved.</string>
+    <string name="scene_change_end_not_later">The new end must be later than now.</string>
+    <string name="scene_ongoing" comment="Name of a scene made directly in the scenes sheet from a few values (profile %, target, SMB, end). It is not saved in the list of scenes and always has an end.">Ongoing</string>
+    <string name="scene_ongoing_needs_end">An ongoing scene needs an end.</string>
+    <string name="scene_ongoing_other_started">Another scene was started first, so nothing was changed.</string>
+    <string name="scene_ongoing_summary">Change the profile percentage, the target or SMB for a while</string>
+    <string name="scene_apply" comment="Button on the running scene card that applies the changed values">Apply</string>
+    <string name="scene_start" comment="Button that starts the ongoing scene with the values set on its card">Start</string>
+    <string name="scene_until_ended" comment="Shown as the end time of a running scene that has no end">Until you end it</string>
+    <string name="scene_target_none" comment="Shown as the target of a scene that sets no temporary target">None</string>
     <string name="scene_some_reverts_failed">Some revert actions failed</string>
     <string name="scene_no_profile_store">No profile store available</string>
     <string name="scene_no_actions">Scene has no actions</string>
@@ -434,9 +447,7 @@
     <string name="scene_lock_banner_control_disabled">Master has disabled remote control. Scene controls will resume when it is re-enabled on the master.</string>
     <string name="master_offline_banner">Master device unreachable. Editing is disabled until the connection is restored.</string>
     <string name="master_control_disabled_banner">Master has disabled remote control. Editing is disabled until it is re-enabled on the master.</string>
-    <string name="hardened_mode_on">Hardened mode on</string>
-    <string name="hardened_mode_title">Hardened mode</string>
-    <string name="hardened_mode_info_open">About hardened mode</string>
+    <string name="simple_mode_banner" comment="Banner at the top of a settings screen. %1$s = name of the settings section that holds the Simple mode switch. Example: Simple mode is on, so some settings are hidden. You can turn it off in General.">Simple mode is on, so some settings are hidden. You can turn it off in %1$s.</string>
     <string name="client_role_read_only" comment="Short label of a client role on a segmented button: the phone may only show data">Read-only</string>
     <string name="client_role_meal_assistant" comment="Short label of a client role on a segmented button: may give boluses and enter carbs">Meals</string>
     <string name="client_role_caregiver" comment="Short label of a client role on a segmented button: may use everything but not change settings">Caregiver</string>
@@ -446,7 +457,6 @@
     <string name="client_roles_info_open">About roles</string>
     <string name="client_roles_info">Each paired phone has a role. The main phone checks it for every command, and the phone shows only what its role allows. A new role takes effect at once, without pairing again.\n\nRead-only: the phone stays paired, but only shows data.\n\nMeals: bolus, bolus wizard, QuickWizard and carbs. It can also stop a running bolus. Carbs entered here can make the loop give more insulin.\n\nCaregiver: everything a user does in AAPS, like temp targets, profile and insulin switches, loop mode, temp basal, extended bolus, scenes, careportal events, calibrations and removing records. It cannot change settings or presets.\n\nAdmin: everything, settings and presets included (QuickWizard, temp target presets, scenes, profiles, automation, insulin).</string>
     <string name="client_read_only_banner">This phone is in read-only mode on the main phone.</string>
-    <string name="hardened_mode_info">The main phone takes changes only from paired clients. It does not take treatments, temp targets, profile changes, running mode changes or deletes that are made directly in Nightscout, for example on the website or in other apps. The settings for accepting data from Nightscout are hidden while hardened mode is on. SMS commands are not affected.\n\nThe main phone still uploads all data to Nightscout, BG included. If it gets its BG from Nightscout, it still takes BG from there.\n\nTo load the history on a new main phone, use Full sync in NSClient. Full sync takes everything that is in Nightscout, profiles included.\n\nRemote control from clients needs a working WebSocket connection to Nightscout, on the main phone and on paired clients. Simple mode always turns hardened mode on. To turn it off, leave simple mode and turn off client control on the main phone.</string>
     <string name="scene_lock_reason_master_offline">Master disconnected</string>
     <string name="scene_lock_reason_control_disabled">Remote control disabled</string>
     <string name="scene_lock_reason_scene_active">Stop the running scene first</string>
@@ -456,6 +466,7 @@
     <string name="clientcontrol_action_cancel_temp_target">Cancel temp target</string>
     <string name="clientcontrol_action_activate_scene">Activate scene %1$s</string>
     <string name="clientcontrol_action_deactivate_scene">End scene</string>
+    <string name="clientcontrol_action_change_scene" comment="%1$s=name of the running scene. Shown while the change is sent to the main phone. Example: Change scene Sport">Change scene %1$s</string>
     <string name="clientcontrol_action_update_settings">Update settings</string>
     <string name="clientcontrol_action_deliver_bolus">Deliver bolus</string>
     <string name="clientcontrol_action_eat_reminder">Change eat reminder</string>
@@ -605,6 +616,7 @@
     <string name="absolute">Absolute</string>
     <string name="waitingforpumpresult">Waiting for result</string>
     <string name="smb_shortname">SMB</string>
+    <string name="smb_not_allowed_now" comment="Read by a screen reader at the BG circle: SMB is on, but the last loop run did not allow it, for example for a high temp target or a low predicted glucose">SMB not allowed now</string>
 
     <!--    CarbsReq-->
     <string name="carbsreq">%1$d g additional carbs required within %2$d minutes</string>
@@ -679,7 +691,7 @@
     <string name="uel_ns_queue_cleared">NS QUEUE CLEARED</string>
     <string name="uel_ns_settings_copied">NS SETTINGS COPIED</string>
     <string name="uel_error_dialog_ok">ERROR DIALOG OK</string>
-    <string name="uel_error_dialog_mute">ERROR DIALOG MUTE </string>
+    <string name="uel_error_dialog_mute">ERROR DIALOG MUTE</string>
     <string name="uel_error_dialog_mute_5min">ERROR DIALOG MUTE 5MIN</string>
     <string name="uel_objective_started">OBJECTIVE STARTED</string>
     <string name="uel_objective_unstarted">OBJECTIVE UNSTARTED</string>
@@ -722,6 +734,7 @@
     <string name="uel_running_mode_updarted">RUNNING MODE UPDATED</string>
     <string name="uel_scene_activated">SCENE ACTIVATED</string>
     <string name="uel_scene_deactivated">SCENE DEACTIVATED</string>
+    <string name="uel_scene_changed">SCENE CHANGED</string>
     <string name="uel_remote_config_changed">REMOTE CONFIG CHANGED</string>
 
     <!-- HardLimits -->
@@ -739,6 +752,7 @@
     <string name="no_profile_selected">No profile selected</string>
     <string name="missing_profile_name">Missing profile name</string>
     <string name="profile_clone_name" comment="Name of a cloned profile. %1$s=name of the original profile. Example: Normal copy">%1$s copy</string>
+    <string name="profile_clone_name_numbered" comment="Name of a cloned profile when the name without a number is already used. %1$s=name of the original profile, %2$d=number, 2 or more. Example: Normal copy 2">%1$s copy %2$d</string>
     <string name="profile_not_saved_activate">Profile not saved. Please save the profile before activating.</string>
     <string name="profile_basal_not_compatible_with_pump">Basal rate is not compatible with the current pump and cannot be activated. Reduce the percentage or adjust the basal rate.</string>
     <string name="profile_basal_below_pump_minimum">Basal rate is below the minimum of the current pump and cannot be activated. Raise the percentage or adjust the basal rate.</string>
@@ -747,7 +761,7 @@
     <string name="error_in_isf_values">Error in ISF values</string>
     <string name="error_in_basal_values">Error in basal values</string>
     <string name="error_in_target_values">Error in target values</string>
-    <string name="profile_name_contains_dot">Some of profile names contains dots.\nThis is not supported by NS.\nProfiles will not be uploaded to NS.</string>
+    <string name="profile_name_contains_dot">Some profile names contain dots.\nThis is not supported by NS.\nProfiles will not be uploaded to NS.</string>
     <string name="invalid_profile_not_accepted">Invalid profile %1$s not accepted from NS</string>
     <string name="errors">Errors</string>
 
@@ -816,6 +830,7 @@
     <string name="wizard_set_alarm">Set alarm</string>
     <string name="eat_reminder_title">Time to eat</string>
     <string name="eat_reminder_countdown" comment="Time left until it is time to eat, as minutes:seconds. %1$d=minutes, %2$02d=seconds with two digits. Example: 12:05">%1$d:%2$02d</string>
+    <string name="eat_reminder_rings_at" comment="The running eat reminder in the notification stream. %1$s=time of day. Example: Rings at 19:25">Rings at %1$s</string>
     <string name="eat_reminder_total_wait" comment="The whole wait of the eat reminder, from the start until it rings. Each +5 min makes it longer. %1$s=length with unit. Example: Total wait: 25 min">Total wait: %1$s</string>
     <string name="eat_reminder_rung">The time is up</string>
     <string name="eat_reminder_extend" comment="Button that moves the eat reminder later. %1$d=minutes. Example: +5 min">+%1$d min</string>
@@ -927,8 +942,10 @@
     <!-- <unattended_export result messages> -->
     <string name="export_result_message_exported">Settings exported</string>
     <string name="export_result_message_failed">Settings export FAILED!</string>
+    <string name="export_result_message_cloud_failed">Settings exported locally, but the export to cloud storage FAILED!</string>
+    <string name="export_result_message_local_failed">Settings exported to cloud storage, but the local export FAILED!</string>
     <string name="export_result_message_about_to_expire">Settings exported: password about to expire soon. Export manually and (re)enter password.</string>
-    <string name="export_result_message_expired">Settings export canceled: password expired. Export manually and (re)enter!</string>
+    <string name="export_result_message_expired">Settings export canceled: password expired. Export manually and enter the password again!</string>
     <string name="export_result_message_disabled">Warning (automation): Settings export not enabled!</string>
 
     <!-- Cloud export -->
@@ -1051,7 +1068,7 @@
     <string name="patch_pump">Patch pump</string>
 
     <!-- Site Rotation -->
-    <string name="select_location">Click below to select Site</string>
+    <string name="select_location">Tap below to select the site</string>
 
     <!-- About -->
     <string name="cta_dont_kill_my_app_info">Don\'t kill my app?</string>
@@ -1109,7 +1126,8 @@
     <string name="unsaved_changes">Unsaved changes</string>
     <string name="unsaved_changes_message">You have unsaved changes. What would you like to do?</string>
     <string name="discard">Discard</string>
-    <string name="ic_dynamic_label_warning">Your algorithm can provide dynamic calculation of IC. Values below cen be used only as a fallback in case of missing data or as a reference value only</string>
+    <string name="discard_device" comment="Button that throws away a used patch or pod. Not the same as discarding unsaved changes in a dialog.">Discard</string>
+    <string name="ic_dynamic_label_warning">Your algorithm can provide dynamic calculation of IC. Values below can be used only as a fallback in case of missing data or as a reference value only</string>
     <string name="isf_dynamic_label_warning">Your algorithm can provide dynamic calculation of ISF. Values below can be used only as a fallback in case of missing data or as a reference value only</string>
     <string name="add_time_block">Add time block</string>
     <string name="remove_entry">Remove entry</string>
@@ -1127,10 +1145,11 @@
     <string name="wiki_search_offline">Documentation search requires internet connection</string>
     <string name="no_search_results">No results found</string>
     <string name="search_plugin_disabled">Plugin %1$s disabled</string>
+    <string name="search_recent">Recent searches</string>
+    <string name="search_history_remove">Remove from recent searches</string>
 
     <!--    Food Management -->
     <string name="food_management">Food</string>
-    <string name="food_deleted">Food deleted</string>
     <string name="edit_food">Edit Food</string>
     <string name="add_food">Add Food</string>
     <string name="name">Name</string>
@@ -1138,13 +1157,13 @@
     <string name="subcategory">Subcategory</string>
     <string name="portion">Portion</string>
     <string name="unit_label">Unit</string>
-    <string name="undo">Undo</string>
     <string name="no_data">No data</string>
     <string name="manage_food_desc">Manage food database entries</string>
     <string name="label_carbs_g">Carbs (g)</string>
     <string name="label_fat_g">Fat (g)</string>
     <string name="label_protein_g">Protein (g)</string>
     <string name="label_energy_kj">Energy (kJ)</string>
+    <string name="food_not_on_master" comment="%1$s=name of the food. Example: Apple">The master does not have the food %1$s.</string>
 
     <!--    Log Settings-->
     <string name="nav_logsettings">Log settings</string>
@@ -1177,6 +1196,7 @@
     <string name="import_apply_message" comment="%1$d=how many settings change. Example: Settings to change: 34.">Settings to change: %1$d. Plugins that changed will be restarted.</string>
     <string name="import_apply_message_pump_kept" comment="%1$d=how many settings change, %2$d=how many pump settings are left untouched. Example: Settings to change: 34. Pump settings kept: 6.">Settings to change: %1$d. Pump settings kept: %2$d, so your pump keeps working.</string>
     <string name="import_pump_fell_back" comment="%1$s=name of the pump driver now active, e.g. Virtual pump. Shown when an import left no pump selected.">The imported settings selected no pump this phone has. %1$s is now active — check your pump settings.</string>
+    <string name="import_insulin_added" comment="%1$s=insulin name(s) from the old backup, e.g. Free-Peak Oref 38m 6h U100. Shown after importing a backup from AAPS 3.x.">Added to your insulin list from the backup: %1$s. Not in use yet: select the right one when you activate your profile, and do this before Nightscout downloads your older treatments.</string>
     <string name="import_applying">Applying settings…</string>
     <string name="import_replace_pump_settings">Also replace pump settings</string>
     <string name="import_replace_pump_settings_summary">Leave this off to keep the pump this phone is paired with. Turn it on when restoring onto a new phone with the same pump.</string>
@@ -1209,7 +1229,6 @@
     <string name="graph_bg">BG graph</string>
     <string name="graph_height">Graph height [dp]</string>
     <string name="predictions_shortname" comment="Short label for Predictions graph series">PRED</string>
-    <string name="basal_shortname" comment="Short label for Basal, used in graph labels">BAS</string>
     <!-- Graph series short names (used as graph labels, keep very short) -->
     <string name="deviation_shortname" comment="Short label for Deviations graph series">DEV</string>
     <string name="activity_shortname" comment="Short label for Activity graph series">ACT</string>
@@ -1277,5 +1296,6 @@
     <string name="units_sec">sec</string>
     <string name="units_years">y</string>
     <string name="prefs_range_title">Range for visualization</string>
+    <string name="pump_stopped_bolus" comment="%1$s=insulin given, with unit. Example: 0.30 U">The pump stopped the bolus after %1$s. Check the pump before the next bolus.</string>
     <string name="secrets_not_protected">No system key store was found on this computer. The keys that protect your settings and the pairing with the master are kept in files next to the data, so anyone who gets a copy of your files gets them too. On Linux, install and start a keyring (for example GNOME Keyring or KWallet), then start AAPS again.</string>
 </resources>

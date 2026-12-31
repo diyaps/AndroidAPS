@@ -6,7 +6,7 @@
     <string name="pref_summary_insulin_concentration">Povolit podporu různých koncentrací inzulínu (U50, U200 atd.)</string>
     <!-- Overview preferences -->
     <string name="pref_title_keep_screen_on">Nechat obrazovku zapnutou</string>
-    <string name="pref_summary_keep_screen_on">Zabránit Androidu ve zhasínání obrazovky. Bez připojení k nabíječce rychle vybije baterii!</string>
+    <string name="pref_summary_keep_screen_on">Zabránit Androidu ve vypínání obrazovky. Bez připojení k nabíječce to spotřebuje hodně energie.</string>
     <string name="pref_title_show_treatment_button">Zobrazit tlačítko Ošetření</string>
     <string name="pref_title_show_wizard_button">Zobrazit tlačítko Kalkulačka</string>
     <string name="pref_title_show_insulin_button">Zobrazit tlačítko Inzulín</string>
@@ -34,7 +34,6 @@
     <string name="pref_title_alert_override_dnd">Přebít režim Nerušit</string>
     <string name="pref_summary_alert_override_dnd">Zapnuto: alarm i když je telefon ztišený nebo v režimu Nerušit Vypnuto: alarmy nevyzvání. V režimu Nerušit pouze vibrují.</string>
     <!-- BG Source preferences -->
-    <string name="pref_title_bg_source_upload_to_ns">Nahrávat glykémie do NS</string>
     <string name="pref_title_bg_source_create_sensor_change">Zaznamenávat výměnu senzoru</string>
     <string name="pref_summary_bg_source_create_sensor_change">Vytvořit událost výměny senzoru při jeho vložení.</string>
     <!-- APS preferences -->
@@ -89,29 +88,7 @@
     <string name="pref_title_sms_allow_remote_commands">Povolit vzdálené příkazy přes SMS</string>
     <string name="pref_title_sms_report_pump_unreachable">Hlásit nedostupnou pumpu přes SMS</string>
     <string name="pref_summary_sms_report_pump_unreachable">Odeslat SMS oznámení, když se pumpa stane nedostupnou.</string>
-    <!-- Virtual pump preferences -->
-    <string name="pref_title_virtual_pump_status_upload">Nahrávat stav pumpy na NS</string>
     <!-- NS Client preferences -->
-    <string name="pref_title_ns_upload_data">Nahrávat data do NS</string>
-    <string name="pref_summary_ns_upload_data">Nahrávat ošetření, dočasné bazály a další data do Nightscoutu.</string>
-    <string name="pref_title_ns_receive_cgm">Přijímat data CGM z NS</string>
-    <string name="pref_summary_ns_receive_cgm">Přijímat hodnoty CGM z Nightscoutu.</string>
-    <string name="pref_title_ns_receive_profile_store">Přijímat úložiště profilů z NS</string>
-    <string name="pref_summary_ns_receive_profile_store">Přijímat aktualizace úložiště profilů z Nightscoutu.</string>
-    <string name="pref_title_ns_receive_temp_target">Přijímat dočasné cíle z NS</string>
-    <string name="pref_summary_ns_receive_temp_target">Přijímat změny dočasných cílů z Nightscoutu.</string>
-    <string name="pref_title_ns_receive_profile_switch">Přijímat přepnutí profilu z NS</string>
-    <string name="pref_summary_ns_receive_profile_switch">Přijímat události přepnutí profilu z Nightscoutu.</string>
-    <string name="pref_title_ns_receive_insulin">Přijímat inzulín z NS</string>
-    <string name="pref_summary_ns_receive_insulin">Přijímat ošetření inzulínem z Nightscoutu.</string>
-    <string name="pref_title_ns_receive_carbs">Přijímat sacharidy z NS</string>
-    <string name="pref_summary_ns_receive_carbs">Přijímat záznamy sacharidů z Nightscoutu.</string>
-    <string name="pref_title_ns_receive_therapy_event">Přijímat terapeutické události z NS</string>
-    <string name="pref_summary_ns_receive_therapy_event">Přijímat terapeutické události z Nightscoutu.</string>
-    <string name="pref_title_ns_receive_running_mode">Přijímat provozní režim z NS</string>
-    <string name="pref_summary_ns_receive_running_mode">Přijímat změny provozního režimu z Nightscoutu.</string>
-    <string name="pref_title_ns_receive_tbr_eb">Přijímat TBR/EB z NS</string>
-    <string name="pref_summary_ns_receive_tbr_eb">Přijímat dočasné bazální dávky a prodloužené bolusy z Nightscoutu.</string>
     <string name="pref_title_ns_notifications_from_alarms">NS alarmy</string>
     <string name="pref_title_ns_notifications_from_announcements">NS oznámení</string>
     <string name="pref_title_ns_use_cellular">Používat mobilní data</string>
@@ -123,10 +100,8 @@
     <string name="pref_title_ns_create_announcements_from_errors">Vytvářet oznámení z chyb</string>
     <string name="pref_title_ns_create_announcements_from_carbs_req">Vytvářet oznámení z požadavků na sacharidy</string>
     <string name="pref_title_ns_slow_sync">Použít pomalou synchronizaci</string>
-    <string name="pref_title_ns_use_ws">Použít websockety</string>
-    <string name="pref_summary_ns_use_ws">Použít websockety pro komunikaci v reálném čase s Nightscoutem.</string>
     <string name="pref_title_ns_allow_client_control">Povolit ovládání z klienta</string>
-    <string name="pref_summary_ns_allow_client_control">Nechat spárované klientské zařízení odesílat podepsané příkazy (např. scény start/stop) přes Nightscout. To aktivuje zabezpečený režim: změny provedené přímo v Nightscoutu už nejsou nadále akceprovány.</string>
+    <string name="pref_summary_ns_allow_client_control">Dovolí spárovaným klientům posílat podepsané příkazy přes Nightscout. Vypnutím je zastavíte, aniž byste je museli odebrat. Když je tato volba zapnutá, telefon udržuje otevřené připojení WebSocket k Nightscoutu, což více spotřebovává baterii.</string>
     <!-- OpenHumans preferences -->
     <string name="pref_title_openhumans_wifi_only">Pouze WiFi</string>
     <string name="pref_title_openhumans_charging_only">Pouze při nabíjení</string>
@@ -148,6 +123,7 @@
     <string name="pref_title_wear_pushed_watchface">Ciferník nainstalován na hodinkách</string>
     <string name="wear_pushed_watchface_wfs" comment="Entry of a list setting: the built-in watchface made of AAPS complications">Ciferník komplikací</string>
     <string name="wear_pushed_watchface_cwf" comment="Entry of a list setting: the watchface loaded from a custom watchface zip file">Vlastní ciferník</string>
+    <string name="wear_pushed_watchface_overview" comment="Entry of a list setting: the built-in simple watchface that looks like the AAPS overview, with the BG circle, IOB and COB">Ciferník Přehled</string>
     <string name="pref_title_wear_notify_on_smb">Upozornit na SMB</string>
     <string name="pref_summary_wear_notify_on_smb">Odesílat oznámení na hodinky, když je podán SMB.</string>
     <string name="pref_title_wear_broadcast_data">Odesílat data na hodinky</string>
@@ -240,33 +216,7 @@
     <string name="pref_title_units">Jednotky</string>
     <!-- Formatted unit strings with value only -->
     <!-- Formatted unit strings with value and range -->
-    <string name="pref_title_language">Jazyk</string>
     <string name="lang_default">Výchozí systémový</string>
-    <string name="lang_en">Angličtina</string>
-    <string name="lang_af">Afrikánština</string>
-    <string name="lang_bg">Bulharština</string>
-    <string name="lang_cs">Čeština</string>
-    <string name="lang_de">Němčina</string>
-    <string name="lang_dk">Dánština</string>
-    <string name="lang_fr">Francouzština</string>
-    <string name="lang_nl">Nizozemština</string>
-    <string name="lang_es">Španělština</string>
-    <string name="lang_el">Řečtina</string>
-    <string name="lang_ga">Irština</string>
-    <string name="lang_it">Italština</string>
-    <string name="lang_ko">Korejština</string>
-    <string name="lang_lt">Litevština</string>
-    <string name="lang_nb">Norština</string>
-    <string name="lang_pl">Polština</string>
-    <string name="lang_pt">Portugalština</string>
-    <string name="lang_pt_br">Portugalština (brazilská)</string>
-    <string name="lang_ro">Rumunština</string>
-    <string name="lang_ru">Ruština</string>
-    <string name="lang_sk">Slovenština</string>
-    <string name="lang_sv">Švédština</string>
-    <string name="lang_tr">Turečtina</string>
-    <string name="lang_zh_tw">Čínština (tradiční)</string>
-    <string name="lang_zh_cn">Čínština (zjednodušená)</string>
     <string name="pref_title_patient_name">Název instance</string>
     <string name="pref_summary_patient_name">Jméno osoby, která používá tento telefon.</string>
     <!-- StringKey: Directory preferences -->
@@ -299,7 +249,7 @@
     <string name="smscommunicator_allowednumbers">Povolená telefonní čísla</string>
     <string name="smscommunicator_allowednumbers_summary">+420XXXXXXX;+420YYYYYYY</string>
     <string name="smscommunicator_otp_pin">Další povinný PIN na konci tokenu</string>
-    <string name="smscommunicator_otp_pin_summary">Další číslice, které by měly být zapamatovány a připojeny na konec každého vygenerovaného jednorázového hesla</string>
+    <string name="smscommunicator_otp_pin_summary">Další číslice, které si musíte zapamatovat a připojit na konec každého vygenerovaného jednorázového hesla</string>
     <!-- StringKey: Virtual pump preferences -->
     <string name="pref_title_virtual_pump_type">Typ pumpy</string>
     <!-- StringKey: NS Client preferences -->
@@ -322,15 +272,16 @@
     <string name="pref_title_fill_button_3">Tlačítko plnění 3</string>
     <!-- DoubleKey: Safety preferences -->
     <string name="pref_title_max_bolus">Maximální bolus</string>
+    <string name="treatmentssafety_maxbolus_summary">Tuto hodnotu omezuje nastavení „Věk pacienta“. Vyšší hodnota zde nemá žádný účinek.</string>
     <!-- DoubleKey: APS preferences -->
     <string name="pref_title_max_basal">Maximální bazální dávka</string>
-    <string name="openapsma_max_basal_summary">Tato hodnota se v kontextu OpenAPS nazývá max basal</string>
+    <string name="openapsma_max_basal_summary">Tato hodnota se v kontextu OpenAPS nazývá max basal\nTuto hodnotu omezuje nastavení „Věk pacienta“. Vyšší hodnota zde nemá žádný účinek.</string>
     <string name="pref_title_smb_max_iob">Max IOB pro SMB</string>
-    <string name="openapssmb_max_iob_summary">Tato hodnota je v kontextu OpenAPS nazývána Max IOB.\nOpenAPS nikdy nepřidá inzulín, pokud je současné IOB větší než tato hodnota. Hodnota je také ovlivněna nastavením typu pacienta.</string>
+    <string name="openapssmb_max_iob_summary">Tato hodnota se v kontextu OpenAPS nazývá Max IOB\nOpenAPS nepřidá další inzulín, pokud je aktuální IOB větší než tato hodnota.\nTuto hodnotu omezuje nastavení „Věk pacienta“. Vyšší hodnota zde nemá žádný účinek.</string>
     <string name="pref_title_ama_max_iob">Max IOB pro AMA</string>
-    <string name="openapsma_max_iob_summary">Tato hodnota se v kontextu OpenAPS nazývá Max IOB\nToto je maximální množství inzulínu [U], které APS může najednou podat. Hodnota je také ovlivněna nastavením typu pacienta.</string>
+    <string name="openapsma_max_iob_summary">Tato hodnota se v kontextu OpenAPS nazývá Max IOB\nToto je maximální množství inzulínu [U], které APS může najednou podat.\nTuto hodnotu omezuje nastavení „Věk pacienta“. Vyšší hodnota zde nemá žádný účinek.</string>
     <string name="pref_title_max_daily_multiplier">Maximální denní bezpečnostní násobitel</string>
-    <string name="openapsama_max_daily_safety_multiplier_summary">Výchozí hodnota: 3. Jde o klíčový bezpečnostní limit OpenAPS. Omezuje vaše bazály na 3násobek vašeho nejvyššího bazálu. Pravděpodobně nebudete potřebovat tuto hodnotu měnit, ale měli byste vědět, že právě toto je míněno v diskuzi o bezpečnostních limitech „3× max denní; 4× aktuální“.</string>
+    <string name="openapsama_max_daily_safety_multiplier_summary">Výchozí hodnota: 3. Jde o klíčový bezpečnostní limit OpenAPS. Omezuje vaše bazály na 3násobek vašeho nejvyššího bazálu. Pravděpodobně tuto hodnotu nebudete muset měnit, ale měli byste vědět, že právě o tom se mluví u bezpečnostních limitů „3× max denní; 4× aktuální“.</string>
     <string name="pref_title_current_basal_multiplier">Aktuální bezpečnostní násobitel bazálu</string>
     <string name="openapsama_current_basal_safety_multiplier_summary">Výchozí hodnota: 4. Jde o druhou polovinu klíčových bezpečnostních limitů OpenAPS a druhou polovinu limitů „3× max denní; 4× aktuální“. Znamená to, že váš bazál bez ohledu na max. bazál nastavený v pumpě nemůže být vyšší než tento násobek aktuální úrovně vašeho bazálu. Cílem je zabránit tomu, aby se lidé dostali do nebezpečné oblasti nastavením příliš vysokých max. bazálů bez pochopení, jak algoritmus funguje. Výchozí hodnota je opět 4×; většina uživatelů ji nikdy nebude potřebovat měnit, a spíše bude třeba upravit jiná nastavení, pokud mají pocit, že do tohoto bezpečnostního limitu „narážejí“.</string>
     <string name="pref_title_bolus_snooze_divisor">Dělitel bolus snooze DIA</string>
@@ -338,10 +289,10 @@
     <string name="pref_title_ama_min_5m_carbs_impact">AMA min 5m dopad sacharidů</string>
     <string name="pref_title_smb_min_5m_carbs_impact">SMB min 5m dopad sacharidů</string>
     <string name="openapsama_min_5m_carb_impact_summary">Výchozí hodnota: 3.0 (AMA) nebo 8.0 (SMB). Toto je nastavení pro výchozí dopad absorpce sacharidů za 5 minut. Výchozí očekávaný je 3 mg/dl/5 min. Ovlivňuje, jak rychle se COB snižuje a jaká absorpce sacharidů se předpokládá při výpočtu budoucí predikované glykémie, když glykémie klesá více, než se očekávalo, nebo neroste tolik, jak se očekávalo.</string>
-    <string name="pref_title_absorption_cutoff">Doba absorpce</string>
+    <string name="pref_title_absorption_cutoff">Mezní čas absorpce</string>
     <string name="absorption_cutoff_summary">Čas, po kterém je jakékoli jídlo považováno za absorbované. Zbylé sacharidy budou odříznuty.</string>
     <string name="pref_title_absorption_maxtime">Maximální doba absorpce</string>
-    <string name="absorption_max_time_summary">Čas v hodinách, kdy se očekává absorbování všech sacharidů z jídla</string>
+    <string name="absorption_max_time_summary">Čas v hodinách, do kdy se očekává absorpce všech sacharidů z jídla</string>
     <string name="pref_title_autosens_min">Autosens min</string>
     <string name="openapsama_autosens_min_summary">Výchozí hodnota: 0,7\nDruhá strana bezpečnostních limitů Autosens, stanovuje dolní mez, jak nízko může Autosens upravit bazály a jak vysoko může upravit ISF a cíle glykémie.</string>
     <string name="pref_title_autosens_max">Autosens max</string>
@@ -365,7 +316,7 @@
     <string name="pref_title_dura_weight">Váha ISF podle trvání</string>
     <string name="openapsama_dura_ISF_weight_summary">Toto je váha uplatněná během déletrvajících zvýšených plateau glykémie, která zesiluje ISF a může tak zvýšit podávání inzulínu.\n\nVýchozí hodnota 0,0 tento efekt efektivně vypíná.</string>
     <string name="pref_title_smb_delivery_ratio">Poměr podávání SMB</string>
-    <string name="openapsama_smb_delivery_ratio_summary">Výchozí hodnota: 0.5. Toto je další klíčové bezpečnostní omezení OpenAPS a určuje, jaký podíl z celkového potřebného inzulínu lze podat jako SMB. Toto má zabránit uživatelům dostat se do nebezpečné oblasti nastavováním SMB požadavků z telefonu pečovatele současně. Tuto experimentální hodnotu zvyšujte pomalu a s opatrností.</string>
+    <string name="openapsama_smb_delivery_ratio_summary">Výchozí hodnota: 0.5. Toto je další klíčový bezpečnostní limit OpenAPS. Určuje, jaký podíl z celkového potřebného inzulínu lze podat jako SMB. Má zabránit tomu, aby se uživatelé dostali do nebezpečné situace, když současně posílají požadavky na SMB z telefonu pečovatele. Tuto experimentální hodnotu zvyšujte pomalu a opatrně.</string>
     <string name="pref_title_smb_delivery_ratio_min">Min poměr podávání SMB</string>
     <string name="openapsama_smb_delivery_ratio_min_summary">Výchozí hodnota: 0.5. Toto je spodní konec lineárně rostoucího poměru namísto pevné hodnoty výše.</string>
     <string name="pref_title_smb_delivery_ratio_max">Max poměr podávání SMB</string>

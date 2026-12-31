@@ -63,6 +63,7 @@ import app.aaps.core.ui.compose.navigation.LocalPluginNavigationRequest
 import app.aaps.core.ui.compose.navigation.NavigationRequest
 import app.aaps.core.ui.compose.preference.PluginPreferencesScreen
 import app.aaps.core.ui.compose.preference.PreferenceSubScreenDef
+import app.aaps.core.ui.compose.preference.holdsSetting
 import app.aaps.core.ui.compose.siteRotation.SiteLocationPickerScreen
 import app.aaps.core.ui.compose.stringResource
 import app.aaps.core.ui.search.SearchableItem
@@ -79,6 +80,7 @@ import app.aaps.ui.compose.carbsDialog.CarbsDialogScreen
 import app.aaps.ui.compose.careDialog.CareDialogScreen
 import app.aaps.ui.compose.configuration.ConfigurationScreen
 import app.aaps.ui.compose.configuration.ConfigurationViewModel
+import app.aaps.ui.compose.configuration.PluginCategoryScreen
 import app.aaps.ui.compose.extendedBolusDialog.ExtendedBolusDialogScreen
 import app.aaps.ui.compose.fillDialog.FillDialogScreen
 import app.aaps.ui.compose.foodManagement.FoodManagementViewModel
@@ -396,10 +398,7 @@ fun NavGraphBuilder.appNavGraph(
     ) {
         WizardDialogScreen(
             wizardSettingsDef = builtInSearchables.wizardSettings,
-            onNavigateBack = { navController.safePopBackStack() },
-            onShowDeliveryError = { comment ->
-                onShowDeliveryError(comment, CoreUiStrings.treatmentdeliveryerror)
-            }
+            onNavigateBack = { navController.safePopBackStack() }
         )
     }
 
@@ -417,7 +416,16 @@ fun NavGraphBuilder.appNavGraph(
             viewModel = importViewModel,
             prefFileList = prefFileList,
             rxBus = rxBus,
-            onClose = { navController.safePopBackStack() }
+            onClose = { navController.safePopBackStack() },
+            // The import marks the wizard processed (prepareImportedSettings): the imported settings replace
+            // it. Going back into it restarted it at Welcome after the import's UI rebuild, and the user had
+            // to skip 18 steps that would now change what was just restored. So it goes too, as in 3.x, where
+            // the import restarted the app and the wizard did not open again.
+            onApplied = {
+                if (navController.previousBackStackEntry?.destination?.route == AppRoute.SetupWizard.route)
+                    navController.popBackStack(AppRoute.SetupWizard.route, inclusive = true)
+                else navController.safePopBackStack()
+            }
         )
     }
 
@@ -536,13 +544,21 @@ fun NavGraphBuilder.appNavGraph(
         )
     }
 
+    // The Simple mode banner of a settings screen opens the switch in General.
+    val openSimpleMode = {
+        navController.navigate(
+            AppRoute.PreferenceScreen.createRoute(builtInSearchables.general.key, BooleanKey.GeneralSimpleMode.key)
+        )
+    }
+
     composable(AppRoute.Preferences.route) {
         AllPreferencesScreen(
             activePlugin = activePlugin,
             rh = rh,
             builtInSearchables = builtInSearchables,
             configBuilder = configBuilder,
-            onBackClick = { navController.safePopBackStack() }
+            onBackClick = { navController.safePopBackStack() },
+            onOpenSimpleMode = openSimpleMode
         )
     }
 
@@ -559,7 +575,6 @@ fun NavGraphBuilder.appNavGraph(
                 plugin = plugin,
                 composeContent = composeContent,
                 onNavigationRequest = onNavigationRequest,
-                withProtection = withProtection,
             )
         } else {
             NavigationErrorFallback(
@@ -656,9 +671,7 @@ fun NavGraphBuilder.appNavGraph(
             categories = configState.categories,
             hardwarePumpConfirmation = configState.hardwarePumpConfirmation,
             onNavigateBack = { navController.safePopBackStack() },
-            onNavigateToCategory = { type ->
-                navController.navigate(AppRoute.PluginCategory.createRoute(type.ordinal))
-            },
+            onNavigate = { request -> onNavigationRequest(request, navController) },
             onConfirmHardwarePump = {
                 configurationViewModel.confirmHardwarePumpSwitch()
                 onRefreshPermissions()
@@ -674,7 +687,7 @@ fun NavGraphBuilder.appNavGraph(
         val typeOrdinal = backStackEntry.intArgOrNull("typeOrdinal") ?: return@composable
         val configState by configurationViewModel.uiState.collectAsStateWithLifecycle()
         val category = configState.categories.find { it.type.ordinal == typeOrdinal }
-        app.aaps.ui.compose.configuration.PluginCategoryScreen(
+        PluginCategoryScreen(
             category = category,
             hardwarePumpConfirmation = configState.hardwarePumpConfirmation,
             pluginSwitchConfirmation = configState.pluginSwitchConfirmation,
@@ -706,7 +719,8 @@ fun NavGraphBuilder.appNavGraph(
             PluginPreferencesScreen(
                 plugin = plugin,
                 visibilityContext = visibilityContext,
-                onBackClick = { navController.safePopBackStack() }
+                onBackClick = { navController.safePopBackStack() },
+                onOpenSimpleMode = openSimpleMode
             )
         } else {
             NavigationErrorFallback(
@@ -725,7 +739,9 @@ fun NavGraphBuilder.appNavGraph(
             PreferenceScreenView(
                 screenDef = screenDef,
                 highlightKey = highlightKey,
-                onBackClick = { navController.safePopBackStack() }
+                onBackClick = { navController.safePopBackStack() },
+                // No link on the screen that holds the switch: it would open this screen again.
+                onOpenSimpleMode = openSimpleMode.takeUnless { screenDef.holdsSetting(BooleanKey.GeneralSimpleMode.key) }
             )
         } else {
             NavigationErrorFallback(
@@ -813,7 +829,6 @@ fun NavGraphBuilder.appNavGraph(
             onOpenAuthorizedClients = { navController.navigate(AppRoute.AuthorizedClients.route) },
             onPairWithMaster = { navController.navigate(AppRoute.PairWithMaster.createRoute(fromSetupWizard = true)) },
             onScanMasterQr = { navController.navigate(AppRoute.ScanMasterQr.createRoute(fromSetupWizard = true)) },
-            onOpenNsReceiveSettings = { navController.navigate(AppRoute.PreferenceScreen.createRoute("ns_client_synchronization")) },
             onRunObjectives = {
                 val index = activePlugin.getPluginsList().indexOfFirst { it is Objectives }
                 if (index >= 0) navController.navigate(AppRoute.PluginContent.createRoute(index))
@@ -832,14 +847,30 @@ fun NavGraphBuilder.appNavGraph(
     }
 }
 
+/**
+ * Shows the main screen of a plugin, with a toolbar that the plugin can replace.
+ *
+ * `openSettings` is the only way to the plugin's settings. The default toolbar button and the
+ * `onSettings` of the plugin screen both use it, so they cannot disagree. It is null when the plugin
+ * has no preference screen ([PluginBase.hasPreferences]). Then the screen shows no settings button.
+ */
 @Composable
-private fun PluginContentRoute(
+internal fun PluginContentRoute(
     navController: NavHostController,
     plugin: PluginBase,
     composeContent: ComposablePluginContent,
     onNavigationRequest: (NavigationRequest, NavHostController) -> Unit,
-    withProtection: (ProtectionCheck.Protection, () -> Unit) -> Unit,
 ) {
+    val openSettings: (() -> Unit)? = remember(plugin, navController, onNavigationRequest) {
+        if (plugin.hasPreferences()) {
+            {
+                onNavigationRequest(
+                    NavigationRequest.PluginPreferences(plugin::class.simpleName.orEmpty()),
+                    navController
+                )
+            }
+        } else null
+    }
     val navigateBack: @Composable () -> Unit = {
         IconButton(onClick = { navController.safePopBackStack() }) {
             Icon(
@@ -849,17 +880,13 @@ private fun PluginContentRoute(
         }
     }
     val settingsAction: @Composable RowScope.() -> Unit = {
-        IconButton(onClick = {
-            withProtection(ElementType.SETTINGS.protection) {
-                navController.navigate(
-                    AppRoute.PluginPreferences.createRoute(plugin::class.simpleName.orEmpty())
+        openSettings?.let { action ->
+            IconButton(onClick = action) {
+                Icon(
+                    Icons.Filled.Settings,
+                    contentDescription = stringResource(CoreUiStrings.settings)
                 )
             }
-        }) {
-            Icon(
-                Icons.Filled.Settings,
-                contentDescription = stringResource(CoreUiStrings.settings)
-            )
         }
     }
     var toolbarConfig by remember {
@@ -895,12 +922,7 @@ private fun PluginContentRoute(
                 composeContent.Render(
                     setToolbarConfig = { config -> toolbarConfig = config },
                     onNavigateBack = { navController.safePopBackStack() },
-                    onSettings = {
-                        onNavigationRequest(
-                            NavigationRequest.PluginPreferences(plugin::class.simpleName.orEmpty()),
-                            navController
-                        )
-                    }
+                    onSettings = openSettings
                 )
             }
         }

@@ -34,7 +34,6 @@
     <string name="pref_title_alert_override_dnd">Ignora la modalità Non Disturbare</string>
     <string name="pref_summary_alert_override_dnd">Attivo: gli allarmi suonano anche quando il telefono è in silenzioso o in Non disturbare. Disattivo: in questi casi gli allarmi non suonano. In Non disturbare vibrano soltanto.</string>
     <!-- BG Source preferences -->
-    <string name="pref_title_bg_source_upload_to_ns">Carica dati BG su NS</string>
     <string name="pref_title_bg_source_create_sensor_change">Registra cambio sensore</string>
     <string name="pref_summary_bg_source_create_sensor_change">Crea un evento di terapia di cambio sensore quando viene inserito il sensore.</string>
     <!-- APS preferences -->
@@ -89,29 +88,7 @@
     <string name="pref_title_sms_allow_remote_commands">Consenti comandi remoti tramite SMS</string>
     <string name="pref_title_sms_report_pump_unreachable">Segnala micro irraggiungibile via SMS</string>
     <string name="pref_summary_sms_report_pump_unreachable">Invia notifica SMS quando il micro diventa irraggiungibile.</string>
-    <!-- Virtual pump preferences -->
-    <string name="pref_title_virtual_pump_status_upload">Carica stato micro in NS</string>
     <!-- NS Client preferences -->
-    <string name="pref_title_ns_upload_data">Carica dati su NS</string>
-    <string name="pref_summary_ns_upload_data">Carica trattamenti, basali temporanee e altri dati su Nightscout.</string>
-    <string name="pref_title_ns_receive_cgm">Ricevi dati CGM da NS</string>
-    <string name="pref_summary_ns_receive_cgm">Accetta letture CGM da Nightscout.</string>
-    <string name="pref_title_ns_receive_profile_store">Ricevi il profilo da NS</string>
-    <string name="pref_summary_ns_receive_profile_store">Accetta gli aggiornamenti del profilo da Nightscout.</string>
-    <string name="pref_title_ns_receive_temp_target">Ricevi target temporanei da NS</string>
-    <string name="pref_summary_ns_receive_temp_target">Accetta i cambiamenti dei target temporanei da Nightscout.</string>
-    <string name="pref_title_ns_receive_profile_switch">Ricevi cambi profilo da NS</string>
-    <string name="pref_summary_ns_receive_profile_switch">Accetta i cambi profilo da Nightscout.</string>
-    <string name="pref_title_ns_receive_insulin">Ricevi insulina da NS</string>
-    <string name="pref_summary_ns_receive_insulin">Accetta i trattamenti insulinici di Nightscout.</string>
-    <string name="pref_title_ns_receive_carbs">Ricevi carboidrati da NS</string>
-    <string name="pref_summary_ns_receive_carbs">Accetta le voci di carboidrati da Nightscout.</string>
-    <string name="pref_title_ns_receive_therapy_event">Ricevi eventi terapia da NS</string>
-    <string name="pref_summary_ns_receive_therapy_event">Accetta eventi di terapia da Nightscout.</string>
-    <string name="pref_title_ns_receive_running_mode">Ricevi la modalità esecuzione da NS</string>
-    <string name="pref_summary_ns_receive_running_mode">Accetta i cambi della modalità esecuzione da Nightscout.</string>
-    <string name="pref_title_ns_receive_tbr_eb">Ricevi TBR/EB da NS</string>
-    <string name="pref_summary_ns_receive_tbr_eb">Accetta basali temporanee e boli estesi da Nightscout.</string>
     <string name="pref_title_ns_notifications_from_alarms">Allarmi NS</string>
     <string name="pref_title_ns_notifications_from_announcements">Annunci NS</string>
     <string name="pref_title_ns_use_cellular">Usa dati mobili</string>
@@ -123,10 +100,8 @@
     <string name="pref_title_ns_create_announcements_from_errors">Crea avvisi da errori</string>
     <string name="pref_title_ns_create_announcements_from_carbs_req">Crea avvisi da CHO richiesti</string>
     <string name="pref_title_ns_slow_sync">Usa sincronizzazione lenta</string>
-    <string name="pref_title_ns_use_ws">Usa websockets</string>
-    <string name="pref_summary_ns_use_ws">Usa i websocket per la comunicazione in tempo reale con Nightscout.</string>
     <string name="pref_title_ns_allow_client_control">Consenti controllo client</string>
-    <string name="pref_summary_ns_allow_client_control">Consenti ai dispositivi client associati di inviare comandi firmati (ad esempio avviare/fermare scene) tramite Nightscout. Questo attiva anche la modalità protetta (hardened): le modifiche fatte direttamente in Nightscout non vengono più accettate.</string>
+    <string name="pref_summary_ns_allow_client_control">Lascia che i client accoppiati inviino comandi firmati su Nightscout. Disattivalo per fermarli senza rimuoverli. Mentre è acceso, questo telefono mantiene aperta una connessione WebSocket a Nightscout, che utilizza più batteria.</string>
     <!-- OpenHumans preferences -->
     <string name="pref_title_openhumans_wifi_only">Solo WiFi</string>
     <string name="pref_title_openhumans_charging_only">Solo in ricarica</string>
@@ -148,6 +123,7 @@
     <string name="pref_title_wear_pushed_watchface">Watchface installata sull\'orologio</string>
     <string name="wear_pushed_watchface_wfs" comment="Entry of a list setting: the built-in watchface made of AAPS complications">Watchface con complicazioni</string>
     <string name="wear_pushed_watchface_cwf" comment="Entry of a list setting: the watchface loaded from a custom watchface zip file">Watchface personalizzata</string>
+    <string name="wear_pushed_watchface_overview" comment="Entry of a list setting: the built-in simple watchface that looks like the AAPS overview, with the BG circle, IOB and COB">Panoramica watchface</string>
     <string name="pref_title_wear_notify_on_smb">Notifica su SMB</string>
     <string name="pref_summary_wear_notify_on_smb">Invia notifiche all\'orologio quando viene erogato un SMB.</string>
     <string name="pref_title_wear_broadcast_data">Trasmetti i dati all\'orologio</string>
@@ -240,33 +216,7 @@
     <string name="pref_title_units">Unità</string>
     <!-- Formatted unit strings with value only -->
     <!-- Formatted unit strings with value and range -->
-    <string name="pref_title_language">Lingua</string>
     <string name="lang_default">Predefinito di sistema</string>
-    <string name="lang_en">English</string>
-    <string name="lang_af">Afrikaans</string>
-    <string name="lang_bg">Bulgaro</string>
-    <string name="lang_cs">Ceco</string>
-    <string name="lang_de">Tedesco</string>
-    <string name="lang_dk">Danese</string>
-    <string name="lang_fr">Francese</string>
-    <string name="lang_nl">Olandese</string>
-    <string name="lang_es">Spagnolo</string>
-    <string name="lang_el">Greco</string>
-    <string name="lang_ga">Irlandese</string>
-    <string name="lang_it">Italiano</string>
-    <string name="lang_ko">Coreano</string>
-    <string name="lang_lt">Lituano</string>
-    <string name="lang_nb">Norvegese</string>
-    <string name="lang_pl">Polacco</string>
-    <string name="lang_pt">Portoghese</string>
-    <string name="lang_pt_br">Portoghese, Brasiliano</string>
-    <string name="lang_ro">Rumeno</string>
-    <string name="lang_ru">Russo</string>
-    <string name="lang_sk">Slovacco</string>
-    <string name="lang_sv">Svedese</string>
-    <string name="lang_tr">Turco</string>
-    <string name="lang_zh_tw">Cinese tradizionale</string>
-    <string name="lang_zh_cn">Cinese semplificato</string>
     <string name="pref_title_patient_name">Nome istanza</string>
     <string name="pref_summary_patient_name">Nome della persona che usa questo telefono. Serve a distinguere questa istanza AAPS nei report e nella sincronizzazione.</string>
     <!-- StringKey: Directory preferences -->
@@ -322,13 +272,14 @@
     <string name="pref_title_fill_button_3">Pulsante di riempimento 3</string>
     <!-- DoubleKey: Safety preferences -->
     <string name="pref_title_max_bolus">Bolo massimo</string>
+    <string name="treatmentssafety_maxbolus_summary">L\'età del Paziente selezionata limita questo valore. Un valore più alto qui non ha effetto.</string>
     <!-- DoubleKey: APS preferences -->
     <string name="pref_title_max_basal">Velocità basale massima</string>
-    <string name="openapsma_max_basal_summary">Questo valore è chiamato max basale nel contesto OpenAPS</string>
+    <string name="openapsma_max_basal_summary">Questo valore è chiamato max basale nel contesto di OpenAPS\nL\'età del paziente selezionata limita questo valore. Un valore più alto qui non ha effetto.</string>
     <string name="pref_title_smb_max_iob">IOB massimo per SMB</string>
-    <string name="openapssmb_max_iob_summary">Questo valore è chiamato Max IOB nel contesto OpenAPS\nOpenAPS non aggiungerà altra insulina se l\'IOB attuale è maggiore di questo valore. Il valore dipende anche dal tipo di paziente.</string>
+    <string name="openapssmb_max_iob_summary">Questo valore si chiama Max IOB nel contesto di OpenAPS\nOpenAPS non aggiungerà più insulina se l\'attuale IOB è maggiore di questo valore.\nL\'età del paziente selezionata limita questo valore. Un valore più alto qui non ha effetto.</string>
     <string name="pref_title_ama_max_iob">IOB massimo per AMA</string>
-    <string name="openapsma_max_iob_summary">Questo valore è chiamato Max IOB nel contesto OpenAPS\nIndica l\'insulina massima in [U] che APS può erogare in contemporanea. Questo valore dipende anche dal tipo di paziente. </string>
+    <string name="openapsma_max_iob_summary">Questo valore si chiama Max IOB nel contesto di OpenAPS\nOpenAPS non aggiungerà più insulina se l\'attuale IOB è maggiore di questo valore.\nL\'età del paziente selezionata limita questo valore. Un valore più alto qui non ha effetto.</string>
     <string name="pref_title_max_daily_multiplier">Moltiplicatore di sicurezza max basale giornaliera</string>
     <string name="openapsama_max_daily_safety_multiplier_summary">Valore predefinito: 3 Questo è un parametro di sicurezza chiave in OpenAPS. Ciò che fa è limitare la tua basale ad un valore pari alla tua velocità basale massima moltiplicata per 3. Probabilmente non avrai bisogno di cambiare questo valore ma dovresti essere consapevole di cosa significa il gruppo di parametri \"3x max giornaliera; 4x corrente\" e per quali motivi di sicurezza siano stati impostati tali valori.</string>
     <string name="pref_title_current_basal_multiplier">Moltiplicatore di sicurezza della basale corrente</string>
@@ -341,7 +292,7 @@
     <string name="pref_title_absorption_cutoff">Taglio di assorbimento</string>
     <string name="absorption_cutoff_summary">Tempo entro il quale ogni pasto si considera assorbito. Eventuali carboidrati rimanenti verranno tagliati fuori.</string>
     <string name="pref_title_absorption_maxtime">Tempo massimo di assorbimento</string>
-    <string name="absorption_max_time_summary">Tempo in ore in cui è previsto che tutti i carboidrati del pasto vengano assorbiti</string>
+    <string name="absorption_max_time_summary">Tempo in ore con cui si prevede che tutti i carboidrati di un pasto siano assorbiti</string>
     <string name="pref_title_autosens_min">Autosens min</string>
     <string name="openapsama_autosens_min_summary">Valore predefinito: 0,7\nL\'altro limite di sicurezza di autosens: limita quanto in basso autosens può regolare le basali e quanto in alto può regolare ISF e target glicemici.</string>
     <string name="pref_title_autosens_max">Autosens max</string>
@@ -369,7 +320,7 @@
     <string name="pref_title_smb_delivery_ratio_min">Ratio di erogazione SMB min</string>
     <string name="openapsama_smb_delivery_ratio_min_summary">Valore predefinito: 0,5 Questo è il limite inferiore di un rapporto crescente lineare anziché il valore fisso soprastante.</string>
     <string name="pref_title_smb_delivery_ratio_max">Ratio di erogazione SMB max</string>
-    <string name="openapsama_smb_delivery_ratio_max_summary">Valore predefinito: 0,5 Questo è il limite superiore di un rapporto che aumenta linearmente anziché il valore fisso sopra.</string>
+    <string name="openapsama_smb_delivery_ratio_max_summary">Valore predefinito: 0,5. Questo è il limite superiore di un rapporto che aumenta linearmente, invece del valore fisso sopra.</string>
     <string name="pref_title_smb_max_range_extension">Estensione range SMB massima</string>
     <string name="openapsama_smb_max_range_extension_summary">Valore predefinito: 1 Questo è un altro importante limite di sicurezza di OpenAPS e specifica di quale fattore puoi superare i normali 120 minuti di maxSMB/maxUAM. Aumenta questo valore sperimentale lentamente e con cautela.</string>
     <!-- UnitDoubleKey: Overview preferences -->

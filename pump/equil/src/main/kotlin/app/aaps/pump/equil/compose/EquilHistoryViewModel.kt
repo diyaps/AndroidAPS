@@ -39,6 +39,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import kotlin.math.abs
+import kotlin.math.min
+import kotlin.math.roundToLong
 
 // Registers itself: @ViewModelKey infers the key from the class. No graph entry, and deliberately
 // unscoped so each screen gets its own.
@@ -146,7 +148,7 @@ class EquilHistoryViewModel(
             // Bolus: detect end (largeRate changed from >0 to different value)
             if (bolusStart != null && entry.largeRate != bolusStart.largeRate) {
                 val durationSec = abs(entry.eventTimestamp - bolusStart.eventTimestamp) / 1000.0
-                val delivered = durationSec * Utils.decodeSpeedToUS(bolusStart.largeRate)
+                val delivered = bolusUnits(bolusStart.largeRate, durationSec)
                 result += PumpEventItem.Bolus(
                     timestamp = bolusStart.eventTimestamp,
                     rowId = bolusStart.id,
@@ -176,6 +178,19 @@ class EquilHistoryViewModel(
     companion object {
 
         private const val PUMP_EVENT_TYPE_TEMP_BASAL = 10
+
+        /** 3 U/min in steps of 0.00625 U/h: the fastest the pump gives, see EquilIntPreferenceKey.EquilBolusSpeed. */
+        private const val MAX_BOLUS_SPEED = 28_800
+
+        /**
+         * The units of a bolus in the pump log: its time times its speed. The log has the speed that was asked for, not the
+         * speed the pump gave. Older versions could ask for 6 and 12 U/min (57600 and, cut to 16 bits, 49664), and the pump
+         * gave such a bolus at 3 U/min (#5869).
+         */
+        @VisibleForTesting
+        internal fun bolusUnits(largeRate: Int, durationSec: Double): Double =
+            // The stored times hold the log index as milliseconds, see EquilManager.decodeHistory.
+            durationSec.roundToLong() * Utils.decodeSpeedToUS(min(largeRate, MAX_BOLUS_SPEED))
 
         fun groupForType(type: EquilHistoryRecord.EventType): EquilHistoryEntryGroup = when (type) {
             EquilHistoryRecord.EventType.INITIALIZE_EQUIL,

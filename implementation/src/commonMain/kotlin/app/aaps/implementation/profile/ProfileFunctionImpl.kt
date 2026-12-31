@@ -136,8 +136,10 @@ class ProfileFunctionImpl(
         val profileSwitch = persistenceLayer.getEffectiveProfileSwitchActiveAt(time)
         if (profileSwitch != null) {
             profileName = if (customized) profileSwitch.originalCustomizedName else profileSwitch.originalProfileName
-            if (showRemainingTime && profileSwitch.originalDuration != 0L) {
-                profileName = rh.gs(InterfacesStrings.value_with_detail, profileName, dateUtil.untilString(profileSwitch.originalEnd, rh, withParentheses = false))
+            // The end is the requested switch's: the EPS has no duration
+            val temporary = if (showRemainingTime) persistenceLayer.getProfileSwitchActiveAt(time)?.takeIf { it.duration > 0 } else null
+            if (temporary != null) {
+                profileName = rh.gs(InterfacesStrings.value_with_detail, profileName, dateUtil.untilString(temporary.end, rh, withParentheses = false))
             }
         }
         return profileName
@@ -226,6 +228,13 @@ class ProfileFunctionImpl(
         if (config.AAPSCLIENT && running is ProfileSealed.EPS)
             return running.value.timestamp < requested.timestamp && !ProfileSealed.PS(requested, activePlugin).isEqual(running)
         return !ProfileSealed.PS(requested, activePlugin).isAppliedAs(running)
+    }
+
+    // Against the mirror, with the same fallback to 1.0: this is the value the conversions really use.
+    override suspend fun isConcentrationChangePending(): Boolean {
+        if (config.AAPSCLIENT) return false
+        val requested = getRequestedProfile() ?: return false
+        return requested.iCfg.concentration != (runningICfg.value?.concentration ?: 1.0)
     }
 
     override fun getUnits(): GlucoseUnit =
@@ -419,10 +428,10 @@ class ProfileFunctionImpl(
                 return null
             }
             // The running profile holds the basal with its percentage applied, so the switch is built from the store.
-            val remaining = if (running.originalDuration > 0) running.timestamp + running.originalDuration - now else 0L
+            // With no switch in force there is no duration to keep: the copy is permanent.
             written += buildProfileSwitch(
                 profileStore, running.originalProfileName, 0, running.originalPercentage, T.msecs(running.originalTimeshift).hours().toInt(), now, iCfg
-            )?.copy(duration = remaining.takeIf { it >= MIN_REMAINING_TO_COPY } ?: 0L)
+            )
                 ?: run {
                     whyNot(rh.gs(CoreUiStrings.notexists))
                     return null

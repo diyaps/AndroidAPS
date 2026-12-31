@@ -18,21 +18,6 @@ repositories {
     google()
 }
 
-// `--exclude=ios-testflight-*` for the same reason as in `:app` - the tag names one past iOS
-// submission, and `git describe` would otherwise report it however far away it is.
-fun generateGitBuild(): String {
-    try {
-        val processBuilder = ProcessBuilder("git", "describe", "--always", "--abbrev=7", "--exclude=ios-testflight-*")
-        val output = File.createTempFile("git-build", "")
-        processBuilder.redirectOutput(output)
-        val process = processBuilder.start()
-        process.waitFor()
-        return output.readText().trim()
-    } catch (_: Exception) {
-        return "NoGitSystemAvailable"
-    }
-}
-
 fun generateDate(): String {
     val stringBuilder: StringBuilder = StringBuilder()
     // showing only date prevents app to rebuild everytime
@@ -48,7 +33,7 @@ android {
         minSdk = Versions.wearMinSdk
         targetSdk = Versions.wearTargetSdk
 
-        buildConfigField("String", "BUILDVERSION", "\"${generateGitBuild()}-${generateDate()}\"")
+        buildConfigField("String", "BUILDVERSION", "\"${providers.gitDescribe()}-${generateDate()}\"")
     }
 
     buildTypes {
@@ -128,7 +113,7 @@ allprojects {
  * assets under `watchfacepush/`, as `<face>.apk` and `<face>_token.txt`. The token is a hash
  * over the exact APK bytes, so it must be regenerated on every face build — never hardcoded.
  *
- * Both faces are embedded although only one is ever installed: Watch Face Push gives an app one
+ * All faces are embedded although only one is ever installed: Watch Face Push gives an app one
  * slot, and the wear app fills it with the face the wearer selected (see `WatchFacePushHelper`).
  */
 abstract class EmbedWatchFaceTask @Inject constructor(
@@ -142,6 +127,10 @@ abstract class EmbedWatchFaceTask @Inject constructor(
     /** Resolved artifact of :wear:watchfacepush — the APK output directory of the `cwf` face */
     @get:InputFiles
     abstract val cwfApkDir: ConfigurableFileCollection
+
+    /** Resolved artifact of :wear:watchfacepush — the APK output directory of the `overview` face */
+    @get:InputFiles
+    abstract val overviewApkDir: ConfigurableFileCollection
 
     @get:Input
     abstract val clientPackageName: Property<String>
@@ -159,6 +148,7 @@ abstract class EmbedWatchFaceTask @Inject constructor(
         assetDir.mkdirs()
         embed("wfs", wfsApkDir, assetDir)
         embed("cwf", cwfApkDir, assetDir)
+        embed("overview", overviewApkDir, assetDir)
     }
 
     private fun embed(face: String, apkDir: ConfigurableFileCollection, assetDir: File) {
@@ -195,7 +185,7 @@ extensions.configure<ApplicationAndroidComponentsExtension>("androidComponents")
         // the face module) — the wear app's own build type does not change the face APKs.
         // Consumed as artifact configurations so the producing tasks are wired in automatically,
         // one per face: the face module names them watchfaceApk<Flavor><Face>.
-        val faceApkConfigurations = listOf("wfs", "cwf").associateWith { face ->
+        val faceApkConfigurations = listOf("wfs", "cwf", "overview").associateWith { face ->
             val faceCap = face.replaceFirstChar { it.uppercase() }
             val configuration = configurations.create("watchFaceApk$variantCap$faceCap") {
                 isCanBeConsumed = false
@@ -213,6 +203,7 @@ extensions.configure<ApplicationAndroidComponentsExtension>("androidComponents")
         ) {
             wfsApkDir.from(faceApkConfigurations.getValue("wfs"))
             cwfApkDir.from(faceApkConfigurations.getValue("cwf"))
+            overviewApkDir.from(faceApkConfigurations.getValue("overview"))
             clientPackageName.set(variant.applicationId)
             validatorClasspath.from(watchFacePushValidator)
         }

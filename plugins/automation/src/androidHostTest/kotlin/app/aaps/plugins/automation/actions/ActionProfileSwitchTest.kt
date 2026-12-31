@@ -32,7 +32,7 @@ class ActionProfileSwitchTest : ActionsTestBase() {
         // Automation keeps whatever insulin is in force; it never picks one from the catalogue.
         runBlocking { whenever(profileFunction.getRunningOrRequestedICfg()).thenReturn(iCfg) }
 
-        sut = ActionProfileSwitch(aapsLogger, text, { pumpEnactResultProvider() }, profileRepository, profileFunction, dateUtil)
+        sut = ActionProfileSwitch(aapsLogger, text, { pumpEnactResultProvider() }, profileRepository, profileFunction, dateUtil, triggerDeps, sceneApi)
     }
 
     @Test fun friendlyName() = runTest {
@@ -68,7 +68,7 @@ class ActionProfileSwitchTest : ActionsTestBase() {
         sut.inputProfileName = InputProfileName("Test")
         sut.doAction().let {
             assertThat(it.success).isFalse()
-            assertThat(it.comment).isEqualTo("not exists")
+            assertThat(it.comment).isEqualTo("does not exist")
         }
 
         // do profile switch

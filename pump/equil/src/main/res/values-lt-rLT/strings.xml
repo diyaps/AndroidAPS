@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="equil_name">Equil</string>
-    <string name="equil_pump_description">Equil 5.3 ar naujesnė patch pompa </string>
+    <string name="equil_pump_description">Equil patch pompa</string>
     <!--  start  -->
     <string name="equil_basal_speed">Bazinis insulinas</string>
     <string name="equil_dressing">Rezervuaro keitimas</string>
@@ -28,8 +28,6 @@
     <string name="equil_bolus_speed_summary">Greitesni bolusai gali sukelti daugiau užsikimšimo aliarmų.</string>
     <string name="equil_bolus_speed_1_5" comment="Bolus speed choice: 1.5 units of insulin per minute">1,5 V/min (standartinis)</string>
     <string name="equil_bolus_speed_3" comment="Bolus speed choice: 3 units of insulin per minute">3 V/min</string>
-    <string name="equil_bolus_speed_6" comment="Bolus speed choice: 6 units of insulin per minute">6 V/min</string>
-    <string name="equil_bolus_speed_12" comment="Bolus speed choice: 12 units of insulin per minute">12 V/min</string>
     <string name="equil_tone_mode_mute">Nutildyti</string>
     <string name="equil_tone_mode_shake">Tik vibravimas</string>
     <string name="equil_tone_mode_tone">Tik garsas</string>
@@ -53,6 +51,9 @@
     <string name="equil_low_battery_level" comment="%1$d=pump battery level in percent. Example: Low battery: 8%">Senka baterija: %1$d%%</string>
     <string name="equil_low_insulin_level" comment="%1$s=insulin left in the reservoir, with unit. Example: Not enough insulin left in the reservoir: 2.00 U">Rezervuare nepakanka insulino: %1$s</string>
     <string name="equil_reservoir_empty">Rezervuaras tuščias. Insulinas netiekiamas.</string>
+    <string name="equil_bolus_outcome_unknown" comment="%1$s=insulin amount with unit. Example: 0.6 U, or for U200 insulin 0.6 U (0.3 CU)">Boluso komanda pasiekė pompą, bet pompa neatsakė. Ji dar gali suleisti %1$s. Papildomo boluso neleiskite. AAPS įskaičiuoja visą kiekį.</string>
+    <string name="equil_stop_not_answered" comment="%1$s=insulin amount with unit. Example: 2.00 U, or for U200 insulin 2.00 U (1.00 CU)">Sustabdymo komanda nepasiekė pompos arba pompos atsakymas dingo. AAPS įskaičiuoja visą %1$s bolusą, kol pompos istorija parodys, kiek buvo suleista.</string>
+    <string name="equil_bolus_not_given" comment="%1$s=insulin amount with unit. Example: 0.6 U, or for U200 insulin 0.6 U (0.3 CU)">Pompos istorija rodo, kad %1$s bolusas nebuvo suleistas. AAPS jo neįskaičiuoja.</string>
     <string name="equil_bolus_stopped" comment="%1$s=insulin given, with unit, %2$s=insulin asked for, with unit. Example: The pump stopped during the bolus. Given: 11.95 U of 12.00 U">Pompa sustojo boluso leidimo metu. Suleista: %1$s iš %2$s</string>
     <string name="equil_pump_not_run">Pompa neaktyvi</string>
     <string name="equil_pair">Susieti</string>
@@ -128,8 +129,8 @@
     <string name="equil_common_overview_button_resume_delivery">Atnaujinti suleidimą</string>
     <string name="equil_common_wizard_exit_confirmation_text">Dar nesate užbaigę visų žingsnių. Ar tikrai norite išeiti?</string>
     <string name="equil_common_wizard_exit_confirmation_title">Išeiti</string>
-    <string name="equil_support_error">Programinės įrangos versija per sena. Nepalaikoma</string>
-    <string name="equil_password_tips">Pasirinktinai nustatykite susiejimo su Equil v5.3 pompa slaptažodį. Šis slaptažodis ateityje taip pat bus naudojamas atsiejant, todėl būtinai jį įsiminkite. Slaptažodį turi sudaryti 4 simboliai, pasirinkti iš ABCDEF0123456789.</string>
+    <string name="equil_not_supported">AAPS nepalaiko šios pompos arba jos programinės įrangos versijos</string>
+    <string name="equil_password_tips">Jei norite, nustatykite susiejimo su Equil pompa slaptažodį. Šis slaptažodis ateityje taip pat bus naudojamas atsiejant, todėl būtinai jį įsiminkite. Slaptažodį turi sudaryti 4 simboliai, pasirinkti iš ABCDEF0123456789.</string>
     <string name="equil_set_pair_password">Nustatyti susiejimo slaptažodį</string>
     <string name="equil_hint1">Po to, kai uždėsite pompą ant pagrindo plokštės, pasirinkite, ar norite išstumti orą iš įvestos adatos.</string>
     <string name="equil_unbind">Atsieti įrenginį</string>

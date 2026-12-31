@@ -18,6 +18,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.time.TimeMark
 
 /**
  * The phone's settings store, opened once, as the first thing the app does. The counterpart of desktop's
@@ -66,6 +67,9 @@ object AndroidStorage {
     /** Told about a save that failed after the start. Set by `MainApp` once its logger exists. */
     @Volatile var onSaveFailure: (Throwable) -> Unit = {}
 
+    /** When the saves began to fail, or null while they work. See [EncryptedKeyValueStore.saveFailingSince]. */
+    val saveFailingSince: TimeMark? get() = (opened?.store as? EncryptedKeyValueStore)?.saveFailingSince
+
     /** Why the settings could not be opened, or null when they were (or have not been opened yet). */
     val failure: Exception? get() = opened?.failure
 
@@ -75,7 +79,8 @@ object AndroidStorage {
 
     /**
      * Sets the unreadable store aside and removes its key, so the next start begins with empty settings. The
-     * file is renamed, not deleted. Only for a start whose store could not be opened.
+     * file is renamed, not deleted. Only for a store that does not open with the key
+     * ([StoreUnreadableException]), never after a Keystore failure: the key it removes may still open the file.
      *
      * Returns the file it was moved to.
      */

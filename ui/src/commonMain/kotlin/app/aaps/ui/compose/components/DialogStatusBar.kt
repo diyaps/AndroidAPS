@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.aaps.core.interfaces.navigation.ElementType
@@ -30,6 +31,7 @@ import app.aaps.core.ui.extensions.directionToDescription
 import app.aaps.core.ui.extensions.directionToIcon
 import app.aaps.ui.compose.overview.chips.CobUiState
 import app.aaps.ui.compose.overview.chips.IobUiState
+import app.aaps.ui.compose.overview.chips.textWithFutureCarbs
 import app.aaps.ui.compose.overview.graphs.BgInfoUiState
 
 /**
@@ -102,7 +104,8 @@ fun DialogStatusBar(
                 bg.deltaText?.let { delta ->
                     Text(
                         text = delta,
-                        style = MaterialTheme.typography.bodyMedium,
+                        // Left to right also in a right-to-left language, or "+0.4" shows as "0.4+"
+                        style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
                         color = bgColor,
                         maxLines = 1,
                         // Spoken as part of the glucose value above.
@@ -139,7 +142,7 @@ fun DialogStatusBar(
                     maxLines = 1
                 )
                 Text(
-                    text = cob.text,
+                    text = cob.textWithFutureCarbs(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = ElementType.CARBS.color(),
                     maxLines = 1,
